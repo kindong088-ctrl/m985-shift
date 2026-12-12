@@ -3,118 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f6f8">
+<meta name="theme-color" content="#e7eef2">
 <title>千里行 M985 · 21 速变速模拟器</title>
-<style>:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",Arial,sans-serif;color:#191e27;--orange:#f45c18;--muted:#687180;--stroke:#e2e5ea;--n:Arial,Helvetica,sans-serif;--gap:22px;--radius:20px;background:#f4f6f8;font-synthesis:weight style;color-scheme:light}
-*{box-sizing:border-box}
+<style>*{box-sizing:border-box}
 body,h1,h2,h3,p{margin:0}
 button,input{font:inherit;color:inherit;touch-action:manipulation}
 button{border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0;background:none;line-height:1.35;transition:color .15s, background .15s, border-color .15s,box-shadow .15s,transform .15s;-webkit-tap-highlight-color:transparent}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffab59;outline-offset:2px}
-button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #4a7189;outline-offset:2px}
 button:disabled{cursor:default;opacity:.6}
 i[data-icon]{display:inline-flex;align-items:center;justify-content:center;flex:none;font-style:normal}
 svg{width:1.25em;height:1.25em;flex:none;display:block}
-.wrap{width:min(92%,1280px);margin:auto}
-header{background:white;border-bottom:1px solid #e6e9ee}
 .bar,.brand,nav,.stagebar,.transport,.gearstate,.heading,h2,h3,.hints,label,.stats span,.presets,footer,.dialoghead,.formbuttons,.result{display:flex;align-items:center}
 .bar,.stagebar,.hints,.heading,footer,.dialoghead,.result{justify-content:space-between}
-.bar{height:76px}
-.brand{gap:13px}
-.brand img{width:52px}
-h1{font-size:1.44rem;letter-spacing:-.6px;font-weight:800}
-h1 b{font:italic 900 1.58rem var(--n);letter-spacing:-1.3px;margin-left:2px}
-.sub{font-size:1.08rem;font-weight:500;padding-left:19px;margin-left:6px;border-left:1px solid #d9dfe4;line-height:1.22;color:#505969}
-nav{gap:24px;font-size:.94rem;font-weight:550}
-nav button{height:40px;white-space:nowrap}
-nav svg{width:19px;height:19px}
-.outline{border-radius:11px;padding:0 15px;border:1px solid #dce0e6;box-shadow:0 1px 2px #171e2e05}
-main.wrap{display:grid;grid-template-columns:minmax(0,2.04fr) minmax(370px,1fr);gap:var(--gap);padding-top:26px;padding-bottom:14px}
-.panel{background:white;border-radius:var(--radius);box-shadow:0 3px 8px #1c2d4605,0 1px 2px #1c2d4605,0 0 0 1px #141e320d;overflow:hidden;min-width:0}
-.display{display:flex;flex-direction:column}
-.stage{isolation:isolate;flex:1;position:relative;color:white;background:radial-gradient(ellipse at 51% 43%,#2d3641 0%,#1e252e 52%,#10141b 100%);overflow:hidden;min-height:390px;display:flex;align-items:center;justify-content:center}
-.stage:before,.stage:after{position:absolute;content:"";inset:0;pointer-events:none;z-index:-1}
-.stage:before{background-image:linear-gradient(#c8def609 1px,transparent 1px),linear-gradient(90deg,#c8def609 1px,transparent 1px);background-size:34px 34px;background-position:center}
-.stage:after{background:radial-gradient(ellipse at center,transparent 58%,#080e1650)}
-.drawing{position:absolute;width:100%;height:100%;display:grid;place-items:center;container-type:size}
-canvas{display:block}
-#drive{width:100%;height:100%;position:absolute;inset:0}
-.stagebar,.stagebottom{position:absolute;left:24px;right:22px;z-index:2;pointer-events:none}
-.stagebar button,.stagebottom button{pointer-events:auto}
-.stagebar{top:19px}
-.gearstate{gap:9px;color:#d1d6dd;font-size:.95rem;font-weight:500}
-.gearstate b{color:#fff;font:italic 700 1.8rem var(--n);letter-spacing:-1px;padding-right:2px}
-.gearstate em{height:21px;transform:skewX(-18deg);width:1.5px;background:#75808d;margin:0 5px}
-.transport{gap:9px}
-.transport button,#expand{height:36px;color:#f8f9fb;font-size:.9rem;font-weight:500;background:#ffffff0e;box-shadow:inset 0 0 0 1px #ffffff29;border-radius:10px;padding:0 13px;backdrop-filter:blur(8px)}
-#rate{font-family:var(--n);min-width:57px;padding:0 8px;font-weight:600}
-#play,#expand{width:36px;padding:0}
-#play svg{width:18px}
-.stagebottom{display:flex;justify-content:center;align-items:center;bottom:10px;height:36px}
-#expand{position:absolute;right:0;background:transparent;box-shadow:none;color:#d7dce3}
-.revolution{display:flex;align-items:center;gap:9px;font-size:.91rem;color:#e3e6ea}
-.revolution b,.callout b{color:#ff823e;font-weight:700;font-family:var(--n);font-variant-numeric:tabular-nums}
-.revolution b{font-size:1.05em}
-.revolution i{color:#c3cbd6}
-.revolution em{font-style:normal;color:#8f9aaa;margin:0 10px}
-.callout{position:absolute;display:inline-flex;align-items:center;gap:.44em;white-space:nowrap;font-size:clamp(14px,1.93cqw,18px);font-weight:550;line-height:1;z-index:1;text-shadow:0 1px 4px #161e27}
-.callout b{font-size:1.12em}
 .fore{transform:translateX(-100%)}
 .back{transform:translateY(-100%)}
-.stats{display:grid;grid-template-columns:.93fr 1.06fr 1.05fr 1.1fr;align-items:center;min-height:127px;padding:22px 0}
-.stats button{display:block;text-align:left;padding:0 0 0 clamp(17px,2.2vw,36px);white-space:nowrap;line-height:1.1}
-.stats button+button{border-left:1px solid #e6e9ed}
-.stats span{color:#596373;font-size:.92rem;font-weight:550;line-height:1.4;gap:7px;margin-bottom:10px}
-.stats i{color:var(--orange);font-size:1.02rem}
-.stats strong{font:700 clamp(1.9rem,2.7vw,2.36rem)/1.05 var(--n);letter-spacing:-1.45px;font-variant-numeric:tabular-nums}
-.stats small{font:500 .9rem var(--n);color:var(--muted);margin-left:6px}
-.stats button:last-child strong,.stats button:last-child small{color:#e84d09}
-.controls{padding:24px 26px 23px;display:flex;flex-direction:column;justify-content:space-between;gap:23px;min-height:clamp(538px,40.4vw,578px)}
-h2{font-size:1.23rem;letter-spacing:-.4px;font-weight:700;gap:10px}
-h2 i{color:var(--orange)}
-h2 svg{width:23px;height:23px}
-.reset{font-size:.9rem;gap:5px;color:var(--muted);min-height:30px}
-h3,label{gap:9px;font-size:1.02rem;line-height:1.5;font-weight:620}
-.hand{font-size:.84rem;padding:2px 8px;background:#eef1f5;color:#555f6d;border-radius:6px;font-weight:550}
-.current{margin-left:auto;font-size:.9rem;color:var(--muted);font-weight:500}
-.switches{display:grid;gap:7px;margin-top:12px}
-.front{grid-template-columns:repeat(3,1fr);gap:10px}
-.rear{grid-template-columns:repeat(7,1fr)}
-.switches button{font-family:var(--n);background:#f6f7f9;border-radius:11px;box-shadow:inset 0 0 0 1px #e6e9ed;height:51px;gap:8px}
-.switches b{font-size:1.25rem;line-height:1.1}
-.switches small{font-size:.82rem;color:var(--muted);font-weight:500}
-.switches button[aria-pressed=true],.primary{color:white;background:#f45b15;box-shadow:inset 0 1px 0 #ffffff1c,0 3px 7px #ee581635}
-.switches button[aria-pressed=true] small{color:white}
-.switches .ringicon{margin-right:2px;width:var(--size);height:var(--size);opacity:.85}
-.rear button{height:58px;flex-direction:column;gap:4px;border-radius:9px}
-.rear b{font-size:1.14rem}
-.rear small{font-size:.77rem}
-.hints{margin-top:8px;color:var(--muted);font-size:.84rem}
-.rule{width:100%;height:1px;background:#e9ebef}
-label i{color:#475062}
-label output{margin-left:auto;font:700 1.4rem var(--n);letter-spacing:-.5px}
-label span{font:500 .93rem var(--n);color:#515c69;margin-left:-4px}
-input[type=range]{cursor:pointer;width:100%;display:block;margin:6px 0 0;background:transparent;height:26px;appearance:none;--fill:50%;padding:0;touch-action:pan-y}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:10px;background:linear-gradient(90deg,var(--orange) var(--fill),#e8ebef var(--fill))}
-input[type=range]::-moz-range-track{height:6px;border-radius:10px;background:linear-gradient(90deg,var(--orange) var(--fill),#e8ebef var(--fill))}
-input[type=range]::-webkit-slider-thumb{appearance:none;background:#fff;border:5px solid var(--orange);height:20px;width:20px;border-radius:50%;margin-top:-7px;box-shadow:0 2px 4px #1b243129}
-input[type=range]::-moz-range-thumb{background:white;border:5px solid var(--orange);height:10px;width:10px;border-radius:50%;box-shadow:0 2px 4px #1b243129}
-.slider .hints{margin-top:0;font-size:.82rem}
-.scene,footer{grid-column:1/-1}
-.scene{min-height:159px;display:grid;grid-template-columns:31% 1fr auto;align-items:center;gap:28px;padding-right:30px}
-.landscape{position:relative;width:100%;height:100%;mask-image:linear-gradient(90deg,#000 81%,transparent)}
-#ride{width:100%;height:100%;position:absolute}
-.coach{padding:21px 0}
-.presets{gap:9px}
-.presets button,.compare,.formbuttons button,.primary,.secondary{font-size:.94rem;font-weight:580;border-radius:10px;min-height:40px;padding:0 15px;white-space:nowrap}
-.presets button{background:#f4f6f8;color:#56606e}
-.presets button[aria-pressed=true]{background:#fff0e8;color:#db4b06;box-shadow:inset 0 0 0 1px #ffceaf}
-.coach p{color:#505a68;line-height:1.75;margin-top:12px;font-size:1rem;max-width:42em}
-.coach b{color:#19232e}
-.compare{height:44px;color:#fff;background:#202733;padding:0 19px}
-footer{margin-top:-5px;color:#6b7583}
-footer button{gap:7px;min-height:31px;font-size:.88rem;text-align:left}
-footer i{font-size:.86rem}
 body.zoom,body:has(dialog[open]){overflow:hidden}
 .zoom .stage{position:fixed;inset:0;z-index:10;min-height:0}
 dialog{border:none;padding:0;max-height:90dvh;max-width:min(94vw,660px);width:660px;color:inherit;border-radius:22px;box-shadow:0 25px 180px #09122244;overscroll-behavior:contain}
@@ -145,131 +47,7 @@ dialog::backdrop{background:#111a29a6;backdrop-filter:blur(4px)}
 .result>div{flex:1;padding:10px 12px;background:#f4f6f8;border-radius:11px;font-variant-numeric:tabular-nums}
 #body .result b{display:block;font-size:.98rem}
 #body .result p{font-size:.9rem}
-#body .result p+p{margin:0}
-@media (hover:hover){
-  .plain:hover,.reset:hover,footer button:hover,.stats button:hover span{color:#dc500c}
-  .secondary:hover,.outline:hover,.dialoghead button:hover{background:#eef1f5}
-  .switches button[aria-pressed=false]:hover,.presets button[aria-pressed=false]:hover{box-shadow:inset 0 0 0 1px #ffab7e;background:#fff6ef}
-  .primary:hover{background:#e7500e}
-  .transport button:hover,#expand:hover{background:#ffffff27}
-  .compare:hover{background:#344052}
-}
-@media(max-width:1160px){
- :root{--gap:17px}
- .wrap{width:94%}
- .controls{padding:21px 20px;gap:20px;min-height:515px}
- .scene{gap:18px;grid-template-columns:27% 1fr auto;padding-right:22px}
- .stats{min-height:114px}
- .stats button{padding-left:16px}
- .stats span{font-size:.88rem;gap:5px}
- .stats small{font-size:.8rem;margin-left:4px}
- .stats strong{font-size:1.85rem}
- .presets button{padding:0 12px}
- .stagebar{top:16px;left:18px;right:18px}
- .stagebottom{bottom:10px;left:15px;right:14px}
-}
-@media(max-width:990px){
- .wrap{width:95%}
- main.wrap{grid-template-columns:minmax(0,1.55fr) minmax(327px,1fr);padding-top:17px}
- .controls{padding:19px 17px;min-height:490px;gap:16px}
- .switches{gap:5px}
- .switches button{gap:4px}
- .scene{grid-template-columns:25% 1fr auto;gap:14px;padding-right:16px}
- .presets{gap:6px}
- .presets button,.compare{padding:0 10px;gap:5px;font-size:.88rem}
- .stats{padding:14px 0;min-height:104px}
- .stats button{text-align:center;padding:0}
- .stats span{justify-content:center;font-size:.82rem}
- .stats span i{display:none}
- .stats strong{font-size:1.6rem}
- .revolution{font-size:.86rem}
- .brand{gap:10px}
-}
-@media(max-width:840px){
- :root{--gap:15px;--radius:17px}
- .wrap{width:min(94%,720px)}
- main.wrap{grid-template-columns:1fr}
- .bar{height:66px}
- .brand{gap:9px}
- h1{font-size:1.18rem}
- h1 b{font-size:1.3rem}
- .brand img{width:44px}
- .sub{font-size:.93rem;padding-left:12px;margin-left:2px}
- nav{gap:14px;font-size:.9rem}
- .stage{min-height:0;aspect-ratio:1.85;flex:none}
- .stagebar{top:14px}
- .stats span{font-size:.88rem}
- .stats span i{display:inline-flex}
- .stats strong{font-size:1.9rem}
- .stats small{font-size:.86rem}
- .controls{display:grid;grid-template-columns:1fr 1fr;gap:18px 26px;padding:18px 22px;min-height:0}
- .heading,.shifter,.rule{grid-column:1/-1}
- .switches{gap:9px;margin-top:8px}
- .front button{height:44px;gap:9px}
- .rear button{height:48px;flex-direction:row;gap:6px}
- .scene{position:relative;display:flex;flex-wrap:wrap;gap:12px;padding:0 20px 20px}
- .landscape{width:100%;height:145px;position:absolute;top:0;left:0;mask-image:none}
- .coach{margin-top:144px;padding:14px 0 0;width:100%}
- .presets button{flex:1}
- .compare{width:100%;height:43px}
- .zoom .stage{aspect-ratio:auto}
-}
 @media(max-width:610px){
- :root{--gap:12px;--radius:15px}
- .wrap{width:calc(100% - 24px)}
- main.wrap{padding-top:12px}
- .bar{height:60px}
- .brand{gap:6px;display:grid;grid-template-columns:auto 1fr;row-gap:1px}
- .brand img{width:40px;grid-row:1/3}
- h1{font-size:1rem}
- h1 b{font-size:1.08rem;letter-spacing:-.7px;margin-left:0}
- .sub{font-size:.76rem;line-height:1.25;border:0;margin:0;padding:0}
- nav{gap:10px;font-size:.82rem}
- nav button{gap:5px}
- nav svg{width:16px;height:16px}
- .outline{height:34px;border-radius:9px;padding:0 9px}
- .stage{aspect-ratio:1.48}
- .stagebar{left:14px;top:10px;right:11px}
- .gearstate{gap:5px;font-size:.82rem}
- .gearstate b{font-size:1.36rem}
- .gearstate em{height:15px;margin:0 4px}
- .transport{gap:6px}
- .transport button,#expand{padding:0 9px;height:31px;gap:4px;font-size:.79rem;border-radius:8px}
- #play,#expand{width:31px}
- #play svg{width:15px}
- #rate{min-width:47px;padding:0 5px}
- .stagebottom{left:8px;right:9px;height:31px;bottom:4px}
- .revolution{font-size:.8rem;gap:6px}
- .revolution em{margin:0 6px}
- .callout{font-size:clamp(12.5px,3.25cqw,15px);gap:4px}
- .stats{min-height:85px;padding:14px 0}
- .stats button{position:relative}
- .stats strong{font-size:clamp(1.23rem,5.4vw,1.7rem);letter-spacing:-.8px}
- .stats span{font-size:clamp(.75rem,3.1vw,.85rem);margin-bottom:8px;gap:4px}
- .stats small{font-size:.67rem;margin-left:3px}
- .stats span i{display:none}
- .controls{padding:13px 15px 17px;gap:14px 21px}
- h2{font-size:1.09rem;gap:7px}
- h2 svg{width:20px;height:20px}
- .hand{font-size:.78rem;padding:2px 6px}
- h3,label{font-size:.94rem;gap:7px}
- .current,.reset{font-size:.84rem}
- .switches{gap:6px}
- .switches b{font-size:1.1rem}
- .rear button{flex-direction:column;gap:2px;height:49px}
- .front button{height:41px;gap:7px}
- .hints,.slider .hints{font-size:.77rem}
- label output{font-size:1.16rem}
- label span{font-size:.8rem}
- input[type=range]{margin-top:4px}
- .scene{padding:0 14px 15px}
- .landscape{height:126px}
- .coach{margin-top:126px}
- .presets button{font-size:.84rem;padding:0 6px}
- .coach p{font-size:.95rem;margin-top:10px}
- footer{margin:0;align-items:flex-start;gap:9px}
- footer button{font-size:.77rem;line-height:1.6;gap:4px}
- #math{white-space:nowrap}
  .dialoghead{padding:14px 16px 10px}
  #body{padding:0 16px 17px;font-size:.95rem}
  .formgrid{gap:6px}
@@ -281,28 +59,139 @@ dialog::backdrop{background:#111a29a6;backdrop-filter:blur(4px)}
  #body .result p{font-size:.81rem}
  .formbuttons button{padding:0 12px}
 }
-@media(max-width:374px){
- nav .plain span,.revolution i{display:none}
- .wrap{width:calc(100% - 16px)}
- .controls{padding:11px;gap:13px}
- .stats small{font-size:.61rem}
- .stats strong{font-size:1.17rem}
- .presets button i{display:none}
- .switches{gap:4px}
- .stage{aspect-ratio:1.4}
-}
-@media(prefers-reduced-motion:reduce){button{transition:none}}
-
-@media(min-width:611px) and (max-width:730px){.stage{aspect-ratio:1.73}}
-@media(min-width:841px) and (max-width:1060px){.stagebottom{bottom:6px}}
 @media(max-width:610px){.dialoghead h2{font-size:1.03rem}.dialoghead button{flex-shrink:0}.formgrid input{min-width:0}}
+:root{
+ --ink:#1f272c;--dim:#53616b;--red:#e0352b;--n:"SF Pro Display","Helvetica Neue",Arial,sans-serif;
+ --case:linear-gradient(#e7eef2,#d3dee4);--key:linear-gradient(#f6f9fa,#dce5ea);--down:linear-gradient(#aebbc3,#d3dee4);
+ --bevel:inset 0 1px white,inset 0 -1px #abb9c2,0 1px 2px #0c192b38,0 2px 3px #0c192b14;
+ --inset:inset 0 2px 4px #10243642,0 1px #fff;--engrave:0 1px #ffffffeb;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;color-scheme:light
+}
+body{min-height:100vh;background:repeating-linear-gradient(0deg,#fff1 0 1px,transparent 1px 3px),var(--case);text-shadow:var(--engrave)}
+button{font-weight:600;text-shadow:inherit;white-space:nowrap}
+.wrap{width:min(1220px,94%);margin:auto}
+.bar{height:76px}
+.brand{gap:12px}
+.brand img{width:49px;filter:drop-shadow(0 1px white)}
+h1{font-size:23px;letter-spacing:-.5px}
+h1 b{font:italic 900 26px var(--n);letter-spacing:-1px}
+.sub{color:var(--dim);font-size:15px;font-weight:600;padding-left:15px;border-left:1px solid #9aabb3;box-shadow:inset 1px 0 #fff}
+nav,.transport{gap:8px}
+nav button,.transport button,#expand,.compare,.secondary,.reset,.adjust button,.dialoghead button{
+ background:var(--key);box-shadow:var(--bevel);border:1px solid #abbac3;border-top-color:#c7d3da;border-radius:6px;min-height:39px;padding:0 14px;font-size:14px
+}
+main{display:grid;grid-template-columns:minmax(0,1.78fr) minmax(384px,1fr);gap:16px}
+.stats,.scene,footer{grid-column:1/-1}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:linear-gradient(172deg,#1e252a 0%,#0f1317 55%,#151b1e);color:white;border-radius:10px;border:2px solid #5b6870;box-shadow:0 2px 1px #fff,inset 0 4px 10px #000a,0 -1px 1px #0004;padding:17px 0;text-shadow:none}
+.stats button{display:block;position:relative;text-align:left;padding-left:clamp(21px,4vw,59px);font-weight:500}
+.stats button+button{border-left:1px solid #ffffff29}
+.stats span{font-size:14px;color:#fffc;gap:8px;margin-bottom:6px}
+.stats strong{font:500 clamp(36px,3.7vw,49px)/1 var(--n);letter-spacing:-1px;text-shadow:0 0 12px #fff2}
+.stats small{margin-left:8px;font:500 16px var(--n);color:#fffA}
+.meter,.meter i{position:absolute;bottom:2px;right:12%;width:17px;height:66px;display:block;background:repeating-linear-gradient(transparent 0 3px,#3a4146 3px 6px);mask:linear-gradient(90deg,black 7px,transparent 7px 10px,black 10px)}
+.meter i{bottom:0;right:0;background:repeating-linear-gradient(transparent 0 3px,white 3px 6px)}
+.panel{min-width:0;background:var(--case);border-radius:9px;border:1px solid #a9b9c2;box-shadow:inset 0 1px white,0 2px 4px #0e243222,0 1px 0 #fff}
+.display{display:flex}
+.stage{width:100%;position:relative;display:flex;flex-direction:column;justify-content:space-between;border-radius:8px;background:radial-gradient(ellipse at 45% 45%,#f8fbfd,#e8eff3 66%,#dce5eb);box-shadow:var(--inset)}
+.stagebar,.stagebottom{padding:13px 16px;position:relative;z-index:2;pointer-events:none}
+.stagebar button,.stagebottom button{pointer-events:auto}
+.gearstate{gap:8px;color:var(--dim);font-weight:600;font-size:15px}
+.gearstate b{font:600 25px var(--n);color:var(--ink)}
+.gearstate em{height:17px;width:1px;background:#99a8af;box-shadow:1px 0 #fff;margin:0 6px}
+#lamp{background:#85919a;border-radius:50%;height:10px;width:10px;box-shadow:0 1px white,inset 0 1px 2px #0009;margin:0 4px}
+#lamp.on{background:var(--red);box-shadow:0 0 5px #e0352b80,inset 0 1px 2px #92251e}
+.transport button,#expand{min-width:40px;min-height:37px;padding:0 11px;font:600 14px var(--n);gap:6px}
+.drawing{position:absolute;inset:48px 0 45px;container-type:size}
+canvas{display:block}
+#drive,#ride{width:100%;height:100%}
+.callout{position:absolute;font-size:clamp(13px,2cqw,17px);font-weight:600;white-space:nowrap;text-shadow:0 1px 2px white,0 0 6px white}
+.callout b{font:700 1.06em var(--n)}
+.stagebottom,.revolution{display:flex;justify-content:space-between;align-items:center;gap:9px}
+.revolution{font-size:15px;font-weight:500}
+.revolution em{margin:0 10px;font-style:normal}
+.revolution b{font:700 1.08em var(--n)}
+.controls{padding:14px 19px 16px}
+h2{font-size:18px;gap:8px}
+.reset{font-size:13px;min-height:33px;padding:0 10px;gap:5px}
+h3{font-size:16px}
+.shifter{margin-top:15px}
+.hand,.current,.hints,.adjust span,footer{color:var(--dim);font-size:13px;font-weight:500}
+.hand{border-right:1px solid #a2b2ba;padding-right:9px;margin-right:9px}
+.current{margin-left:auto}
+.switches,.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:3px;background:#6f808a;border-radius:8px;box-shadow:inset 0 2px 3px #10223688,0 1px 1px white;margin-top:8px}
+.rear{grid-template-columns:repeat(7,minmax(0,1fr))}
+.switches button,.presets button{min-height:53px;position:relative;gap:7px;border-radius:5px;background:var(--key);box-shadow:var(--bevel)}
+.switches b{font:600 21px var(--n)}
+.ringicon{height:var(--size);width:var(--size)}
+.switches small{font:500 13px var(--n);color:#44545e}
+.rear button{flex-direction:column;gap:2px;min-height:58px}
+button[aria-pressed=true],nav button:active,.transport button:active,.adjust button:active,.reset:active,#expand:active,.compare:active,.switches button:active,.presets button:active{background:var(--down);box-shadow:inset 0 2px 4px #1b344780,inset 0 -1px #f9fcff}
+.switches button[aria-pressed=true]:after{content:"";position:absolute;top:5px;right:5px;height:5px;width:5px;border-radius:50%;background:var(--red);box-shadow:0 0 3px #e0352b88}
+.hints{margin-top:7px}
+.hints span:first-child:before{content:"←  "}
+.hints span+span:after{content:"  →"}
+.rule{height:1px;background:#aebec6;box-shadow:0 1px #fff;margin:16px 0 12px}
+.knobs{display:flex}
+.knob{width:50%;display:flex;flex-direction:column;align-items:center;user-select:none;font-weight:600;font-size:15px}
+.knob+.knob{border-left:1px solid #afbec7;box-shadow:inset 1px 0 #fff}
+.scale{position:relative;width:124px;aspect-ratio:1;margin:4px 0 -5px}
+.scale svg,.scale input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+.scale input{opacity:0;touch-action:none;cursor:grab}
+.scale input:active{cursor:grabbing}
+.scale:has(:focus-visible){outline:2px solid var(--dim);border-radius:50%}
+.dial,.face{border-radius:50%;position:absolute}
+.dial{inset:12%;background:conic-gradient(from 20deg,#a1afba,#fff 12%,#a9b7be 23%,#7a8993 35%,#eff5f9 43%,#b4c2cb 55%,#fff 65%,#aebac2 72%,#8997a1 83%,#f8fcff 93%,#a1afba);box-shadow:0 0 0 1px #435059,0 0 0 3px #647078,0 2px 0 3px #fff,0 5px 7px #0006,inset 0 1px 1px white,inset 0 -2px 1px #556571}
+.dial:after{content:"";position:absolute;left:calc(50% - 1.6px);top:1%;height:14%;width:3.2px;border-radius:1px;background:#181f24;transform-origin:50% 350%;transform:rotate(var(--turn))}
+.face{inset:17%;background:linear-gradient(155deg,#bfccd4,#f8fcfe 91%);box-shadow:0 1px 1px white,inset 0 2px 4px #596b768c;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 24px/1.05 var(--n);letter-spacing:-.4px}
+.face small{font:500 13px var(--n);color:var(--dim);margin-top:2px}
+.adjust{display:flex;align-items:center;justify-content:space-between;width:min(156px,96%)}
+.adjust button{min-height:32px;min-width:36px;font:500 20px var(--n);padding:0}
+.adjust span{font:500 12px var(--n)}
+.scene{display:grid;grid-template-columns:30% 1fr auto;align-items:center;gap:22px;padding:12px 20px 12px 12px}
+.landscape{height:138px;position:relative;overflow:hidden;border-radius:5px;background:#dce7ed}
+.landscape:after{content:"";position:absolute;inset:0;box-shadow:var(--inset);border-radius:5px}
+#ride{filter:grayscale(1) contrast(1.08);mix-blend-mode:luminosity}
+.presets{margin:0;max-width:460px}
+.presets button{min-height:39px;font-size:14px}
+#hint{line-height:1.7;font-size:15px;color:#414e58;margin-top:11px}
+#hint b{color:var(--ink)}
+.compare{min-height:46px}
+footer{padding:0 2px 20px}
+footer button{min-height:34px;font-weight:500}
+dialog,.dialoghead{background:#e7eef2;border-radius:10px}
+#body a,#body .orange,#body .selected b{color:#19252d}
+.formula.selected{background:white;box-shadow:inset 3px 0 #414a53}
+.primary{background:linear-gradient(#48555e,#222b31);color:#fff;text-shadow:none;border-radius:6px;padding:0 17px;min-height:41px;font-size:14px}
+#body .result p+p{margin:0}
+@media(hover:hover){button:hover{filter:brightness(1.045)}.stats button:hover span{color:white;text-decoration:underline;text-underline-offset:4px}footer button:hover{text-decoration:underline}}
+@media(max-width:1100px){
+ main{gap:12px;grid-template-columns:minmax(0,1.6fr) minmax(353px,1fr)}.wrap{width:96%}.controls{padding:13px}.scene{gap:13px;padding:11px}.stats button{padding-left:3vw}.meter{right:7%}.stagebottom,.stagebar{padding:12px}.revolution{font-size:14px}
+}
+@media(max-width:925px){
+ .wrap{width:min(96%,770px)}main{display:flex;flex-direction:column}.stage{height:clamp(348px,61vw,476px)}.controls{padding:16px 20px;display:grid;grid-template-columns:1.4fr 1fr;gap:7px 18px}.controls>*{grid-column:1}.controls .knobs{grid-column:2;grid-row:2/4;align-items:center}.shifter{margin-top:6px}.rule{display:none}.heading{grid-column:1/-1}.stats strong{font-size:34px}.stats small{font-size:13px;margin-left:4px}.stats button{padding-left:2vw}.meter{right:5%}.scene{grid-template-columns:35% 1fr}.landscape{grid-row:1/3;height:100%}.compare{min-height:38px;justify-self:start}.adjust button{min-width:32px}.sub{font-size:13px}.scale{width:115px}.knob+.knob{border:0;box-shadow:none}
+}
+@media(max-width:730px){
+ .wrap{width:calc(100% - 20px)}.controls{display:block;padding:12px 14px}.shifter{margin-top:12px}.rule{display:block;margin:13px 0 10px}.knob+.knob{border-left:1px solid #afbec7;box-shadow:inset 1px 0 #fff}.adjust button{min-width:38px;min-height:36px}.sub{display:none}.bar{height:62px}.brand{gap:6px}.brand img{width:39px}h1,h1 b{font-size:20px}.stats{padding:13px 0}.stats span{gap:5px;font-size:12px}.stats strong{font-size:clamp(23px,5.2vw,32px)}.stats small{font-size:11px}.meter{display:none}.stats button{text-align:center;padding:0}.stats span{justify-content:center}.scene{display:flex;flex-direction:column;gap:10px}.landscape{width:100%;height:148px}.coach{width:100%}.presets{max-width:none}.compare{width:100%}footer{font-size:12px;gap:2px;flex-wrap:wrap}.stage{height:calc(49vw + 116px)}.drawing{inset:40px 0}.stagebar,.stagebottom{padding:8px 10px}.transport button,#expand{min-height:35px;font-size:13px;padding:0 9px}.revolution{font-size:13px;gap:5px}.revolution em{margin:0 5px}.gearstate{gap:5px;font-size:13px}.gearstate b{font-size:20px}.gearstate em{margin:0 3px}.gearstate i{flex:none}.heading h2{font-size:16px}.presets button{font-size:13px;gap:4px}
+}
+@media(max-width:530px){
+ .bar nav button{padding:0 9px;min-height:36px;font-size:12px;gap:5px}.bar nav{gap:6px}.brand img{width:33px}.brand{display:grid;grid-template-columns:auto 1fr;column-gap:6px;row-gap:0}.brand img{grid-row:1/3}.brand h1,.brand b{font-size:17px}.sub{display:block;padding:0;border:0;box-shadow:none;font-size:11px}.stats span i{display:none}.stats button{display:flex;flex-wrap:wrap;gap:2px}.stats span{width:100%;margin-bottom:3px;font-size:11.5px}.stats small{margin:0;align-self:flex-end;padding-bottom:2px;font-size:10px}.stats strong{font-size:clamp(19px,5.7vw,27px)}.stats{padding:12px 0}.stats button{container-type:inline-size}.stats strong{font-size:min(24cqw,28px)}main{gap:10px}.controls{padding:10px 11px 14px}.switches button{min-height:48px}.rear button{min-height:53px}.switches b{font-size:18px}.rear button{gap:1px}.switches small{font-size:12px}.switches{margin-top:6px}.hints span{font-size:12px}.switches button[aria-pressed=true]:after{width:4px;height:4px;top:4px;right:4px}#hint{font-size:14px}.callout{font-size:12px}.shifter h3{font-size:15px}.transport{gap:5px}footer button{font-size:11px;gap:3px}.adjust{width:94%;max-width:150px}.revolution i{display:none}
+}
+@media(max-width:374px){
+ .bar nav button{padding:0 7px}.bar nav button i,.presets button i,.ringicon,.revolution i{display:none}.transport button,#expand{min-width:32px;padding:0 6px}.gearstate{gap:4px}.stagebar,.stagebottom{padding:6px}.revolution{font-size:12px}.revolution em{margin:0 3px}.adjust button{min-width:33px}.adjust span{font-size:11px}.wrap{width:calc(100% - 14px)}.stats span{font-size:11px}.front button{gap:5px}.stats small{font-size:9px}
+}
+.zoom .stage{height:100dvh;position:fixed;border-radius:0}
+#drive{mask-image:linear-gradient(transparent,#000 10% 93%,transparent)}
+.switches button[aria-pressed=true],.presets button[aria-pressed=true]{background:linear-gradient(#aebbc3,#c9d4db);box-shadow:inset 0 3px 5px #1b344759,inset 0 -1px #f9fcff}
+@media(max-width:925px){body:not(.zoom) .stats{position:sticky;top:4px;z-index:5;box-shadow:0 2px 1px #fff,inset 0 4px 10px #000a,0 4px 10px #2c404b40}}
+@media(min-width:731px) and (max-width:840px){.stats button:last-child{padding-left:12px}.meter{width:7px}.stats strong{font-size:30px}}
+@media(max-width:374px){.stats span{font-size:10.5px}}
 </style>
-<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNTYgNDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiA8ZyBzdHJva2U9IiNmNDVjMTgiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogPGNpcmNsZSBjeD0iMTIiIGN5PSIyNyIgcj0iOS40Ii8+PGNpcmNsZSBjeD0iNDQiIGN5PSIyNyIgcj0iOS40Ii8+CiA8cGF0aCBkPSJNMTIgMjcgMjMgMTNoMTVMMjYgMjdIMTJabTE0IDBMMjAgOG0tNCAwaDEwbTE4IDE5TDM1IDRoNyIvPgogPC9nPgo8L3N2Zz4K">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNTYgNDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiA8ZyBzdHJva2U9IiMxRjI3MkMiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogPGNpcmNsZSBjeD0iMTIiIGN5PSIyNyIgcj0iOS40Ii8+PGNpcmNsZSBjeD0iNDQiIGN5PSIyNyIgcj0iOS40Ii8+CiA8cGF0aCBkPSJNMTIgMjcgMjMgMTNoMTVMMjYgMjdIMTJabTE0IDBMMjAgOG0tNCAwaDEwbTE4IDE5TDM1IDRoNyIvPgogPC9nPgo8L3N2Zz4K">
 </head>
 <body>
 <header>
   <div class="wrap bar">
-    <div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNTYgNDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiA8ZyBzdHJva2U9IiNmNDVjMTgiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogPGNpcmNsZSBjeD0iMTIiIGN5PSIyNyIgcj0iOS40Ii8+PGNpcmNsZSBjeD0iNDQiIGN5PSIyNyIgcj0iOS40Ii8+CiA8cGF0aCBkPSJNMTIgMjcgMjMgMTNoMTVMMjYgMjdIMTJabTE0IDBMMjAgOG0tNCAwaDEwbTE4IDE5TDM1IDRoNyIvPgogPC9nPgo8L3N2Zz4K" width="52" height="40" alt=""><h1>千里行 <b>M985</b></h1><span class="sub">21 速变速模拟器</span></div>
+    <div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNTYgNDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiA8ZyBzdHJva2U9IiMxRjI3MkMiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogPGNpcmNsZSBjeD0iMTIiIGN5PSIyNyIgcj0iOS40Ii8+PGNpcmNsZSBjeD0iNDQiIGN5PSIyNyIgcj0iOS40Ii8+CiA8cGF0aCBkPSJNMTIgMjcgMjMgMTNoMTVMMjYgMjdIMTJabTE0IDBMMjAgOG0tNCAwaDEwbTE4IDE5TDM1IDRoNyIvPgogPC9nPgo8L3N2Zz4K" width="52" height="40" alt=""><h1>千里行 <b>M985</b></h1><span class="sub">21 速变速模拟器</span></div>
     <nav>
       <button class="plain" id="learn" aria-label="变速原理"><i data-icon="book"></i><span>变速原理</span></button>
       <button class="outline" id="settings" aria-label="车辆参数"><i data-icon="gear"></i><span>车辆参数</span></button>
@@ -310,10 +199,17 @@ dialog::backdrop{background:#111a29a6;backdrop-filter:blur(4px)}
   </div>
 </header>
 <main class="wrap">
+    <div class="stats" aria-label="实时骑行数据">
+      <button data-metric="ratio"><span><i data-icon="cog"></i>传动比</span><strong id="ratio">1.70</strong></button>
+      <button data-metric="speed"><span><i data-icon="speed"></i>理论车速</span><strong id="speed">16.7</strong><small>km/h</small></button>
+      <button data-metric="torque"><span><i data-icon="torque"></i>后轮扭矩</span><strong id="torque">16.8</strong><small>N·m</small></button>
+      <button data-metric="effort"><span><i data-icon="bolt"></i>相对踩踏力度</span><strong id="effort">1.00</strong><small>倍</small><i class="meter" aria-hidden="true"><i id="leds"></i></i></button>
+    </div>
+
   <section class="display panel" aria-label="实时传动模拟">
     <div class="stage" id="stage">
       <div class="stagebar">
-        <div class="gearstate" aria-live="polite"><span>左</span><b id="left">2</b><em></em><span>右</span><b id="right">4</b></div>
+        <div class="gearstate" aria-live="polite"><i id="lamp"></i><span>左</span><b id="left">2</b><em></em><span>右</span><b id="right">4</b></div>
         <div class="transport">
           <button id="single" aria-label="慢动作踩一圈"><i data-icon="lap"></i>踩一圈</button>
           <button id="rate" aria-label="动画播放速度" title="切换动画播放速度">0.5×</button>
@@ -321,7 +217,7 @@ dialog::backdrop{background:#111a29a6;backdrop-filter:blur(4px)}
         </div>
       </div>
       <div class="drawing">
-        <canvas id="drive" width="900" height="460" aria-label="链条从左侧后飞轮上方向右移动，绕过前牙盘，经过下方后拨导轮返回。橙色标出当前啮合的齿片。"></canvas>
+        <canvas id="drive" width="900" height="460" aria-label="链条从左侧后飞轮上方向右移动，绕过前牙盘，经过下方后拨导轮返回。红色细环标出当前啮合的齿片。"></canvas>
         <div class="callout back">后飞轮 <b id="backTeeth">20T</b></div>
         <div class="callout fore">前牙盘 <b id="frontTeeth">34T</b></div>
       </div>
@@ -329,12 +225,6 @@ dialog::backdrop{background:#111a29a6;backdrop-filter:blur(4px)}
         <div class="revolution" id="revolution"><i data-icon="rotate"></i><span id="turns"></span></div>
         <button id="expand" aria-label="放大传动动画"><i data-icon="expand"></i></button>
       </div>
-    </div>
-    <div class="stats" aria-label="实时骑行数据">
-      <button data-metric="ratio"><span><i data-icon="cog"></i>传动比</span><strong id="ratio">1.70</strong></button>
-      <button data-metric="speed"><span><i data-icon="speed"></i>理论车速</span><strong id="speed">16.7</strong><small>km/h</small></button>
-      <button data-metric="torque"><span><i data-icon="torque"></i>后轮扭矩</span><strong id="torque">16.8</strong><small>N·m</small></button>
-      <button data-metric="effort"><span><i data-icon="bolt"></i>相对踩踏力度</span><strong id="effort">1.00</strong><small>倍</small></button>
     </div>
   </section>
   <section class="controls panel" aria-label="变速控制">
@@ -349,12 +239,15 @@ dialog::backdrop{background:#111a29a6;backdrop-filter:blur(4px)}
       <div class="hints"><span>拇指降挡 · 更省力</span><span>食指升挡 · 骑得快</span></div>
     </div>
     <div class="rule"></div>
-    <div class="slider"><label for="cadence"><i data-icon="cadence"></i>踏频 <output id="cadenceVal">75</output><span>rpm</span></label>
-      <input type="range" id="cadence" min="30" max="120" value="75"><div class="hints"><span>30</span><span>120</span></div>
-    </div>
-    <div class="slider"><label for="grade"><i data-icon="mountain"></i>坡度 <output id="gradeVal">0</output><span>%</span></label>
-      <input type="range" id="grade" min="0" max="15" step="0.5" value="0"><div class="hints"><span>平路 0%</span><span>陡坡 15%</span></div>
-    </div>
+<div class="knobs"><div class="knob"><label for="cadence">踏频</label>
+ <div class="scale"><svg viewBox="0 0 120 120" stroke="currentColor" aria-hidden="true"><path transform="rotate(-135.0 60 60)" d="M60 2v8" stroke-width="2"/><path transform="rotate(-128.25 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-121.5 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-114.75 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-108.0 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-101.25 60 60)" d="M60 2v8" stroke-width="2"/><path transform="rotate(-94.5 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-87.75 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-81.0 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-74.25 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-67.5 60 60)" d="M60 2v8" stroke-width="2"/><path transform="rotate(-60.75 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-54.0 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-47.25 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-40.5 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-33.75 60 60)" d="M60 2v8" stroke-width="2"/><path transform="rotate(-27.0 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-20.25 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-13.5 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-6.75 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(0.0 60 60)" d="M60 2v8" stroke-width="2"/><path transform="rotate(6.75 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(13.5 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(20.25 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(27.0 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(33.75 60 60)" d="M60 2v8" stroke-width="2"/><path transform="rotate(40.5 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(47.25 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(54.0 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(60.75 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(67.5 60 60)" d="M60 2v8" stroke-width="2"/><path transform="rotate(74.25 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(81.0 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(87.75 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(94.5 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(101.25 60 60)" d="M60 2v8" stroke-width="2"/><path transform="rotate(108.0 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(114.75 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(121.5 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(128.25 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(135.0 60 60)" d="M60 2v8" stroke-width="2"/></svg>
+ <div class="dial"><div class="face"><output id="cadenceVal">75</output><small>rpm</small></div></div>
+ <input aria-label="踏频" type="range" id="cadence" min="30" max="120" step="1" value="75"></div>
+ <div class="adjust"><button data-step="-1" aria-label="降低踏频">−</button><span>30 – 120</span><button data-step="1" aria-label="提高踏频">+</button></div></div><div class="knob"><label for="grade">坡度</label>
+ <div class="scale"><svg viewBox="0 0 120 120" stroke="currentColor" aria-hidden="true"><path transform="rotate(-135.0 60 60)" d="M60 2v8" stroke-width="2"/><path transform="rotate(-128.25 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-121.5 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-114.75 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-108.0 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-101.25 60 60)" d="M60 2v8" stroke-width="2"/><path transform="rotate(-94.5 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-87.75 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-81.0 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-74.25 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-67.5 60 60)" d="M60 2v8" stroke-width="2"/><path transform="rotate(-60.75 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-54.0 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-47.25 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-40.5 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-33.75 60 60)" d="M60 2v8" stroke-width="2"/><path transform="rotate(-27.0 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-20.25 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-13.5 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(-6.75 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(0.0 60 60)" d="M60 2v8" stroke-width="2"/><path transform="rotate(6.75 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(13.5 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(20.25 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(27.0 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(33.75 60 60)" d="M60 2v8" stroke-width="2"/><path transform="rotate(40.5 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(47.25 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(54.0 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(60.75 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(67.5 60 60)" d="M60 2v8" stroke-width="2"/><path transform="rotate(74.25 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(81.0 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(87.75 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(94.5 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(101.25 60 60)" d="M60 2v8" stroke-width="2"/><path transform="rotate(108.0 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(114.75 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(121.5 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(128.25 60 60)" d="M60 2v4" stroke-width="1"/><path transform="rotate(135.0 60 60)" d="M60 2v8" stroke-width="2"/></svg>
+ <div class="dial"><div class="face"><output id="gradeVal">0</output><small>%</small></div></div>
+ <input aria-label="坡度" type="range" id="grade" min="0" max="15" step="0.5" value="0"></div>
+ <div class="adjust"><button data-step="-1" aria-label="降低坡度">−</button><span>0 – 15</span><button data-step="1" aria-label="提高坡度">+</button></div></div></div>
   </section>
   <section class="scene panel" aria-label="骑行场景">
     <div class="landscape"><canvas id="ride" width="430" height="164" aria-label="骑手按模拟踏频蹬车，路面随坡度变化"></canvas></div>
@@ -446,7 +339,7 @@ function gradient(c,x,y,xx,yy,...colors){
 }
 const steel=['#eef2f4','#7c8896','#c0cbd6','#65707f','#d7dfe5','#74808c','#e4eaf1']
 const black=['#505a65','#202632','#3c4652','#141922','#303945','#131923','#3c4551']
-const orange=['#ff8c32','#f7580b','#ffaf48','#ff640d','#e04506','#ff8737','#ffb154']
+const orange=['#fff','#bcc8ce','#e1eaef','#aabad0','#eff6fa','#b1bfc8','#fff']
 const metal=(c,r,colors=steel)=>gradient(c,-r*.68,-r,r*.6,r,...colors)
 function poly(c,x,y,n,r,phase=0){
   const p=new Path2D()
@@ -490,42 +383,45 @@ function sprocket(c,n,r,pitch,cutout,active,light,kind){
   c.translate(0,2.6);c.lineJoin='round'
   c.lineWidth=2.2;c.strokeStyle='#05090f';c.stroke(tooth);c.fillStyle='#111824';c.fill(tooth,'evenodd')
   c.translate(0,-2.6);c.fillStyle=fill;c.fill(tooth,'evenodd')
-  c.lineWidth=1.25;c.strokeStyle=active?'#ffc474':light?'#e6ecf4':'#9da9b7';c.stroke(tooth)
+  c.lineWidth=1.25;c.strokeStyle=active?'#f3f9fa':light?'#e6ecf4':'#9da9b7';c.stroke(tooth)
   c.clip(tooth,'evenodd')
-  circle(c,0,0,r-pitch*.25,null,active?'#a93c0e':'#151d28',1)
-  circle(c,0,0,r-pitch*.31,null,active?'#ffc16a':'#dae7f46b',.75)
-  circle(c,0,0,inside+1.8,null,active?'#943007':'#141c25',1.5)
+  circle(c,0,0,r-pitch*.25,null,active?'#384551':'#151d28',1)
+  circle(c,0,0,r-pitch*.31,null,active?'#ffffff':'#dae7f46b',.75)
+  circle(c,0,0,inside+1.8,null,active?'#111921':'#141c25',1.5)
   if(kind==='front' && r-inside>pitch*.7){
     const N=Math.max(10,Math.floor(n/2))
     for(let i=0;i<N;i++){
       c.rotate(TAU/N)
       const rad=(r-pitch*.23+inside)/2
-      c.beginPath();c.roundRect(rad-2.3,-5,4.6,10,2.3);c.fillStyle=active?'#873112':'#101721';c.fill()
+      c.beginPath();c.roundRect(rad-2.3,-5,4.6,10,2.3);c.fillStyle=active?'#34404c':'#101721';c.fill()
       c.lineWidth=.6;c.strokeStyle='#ffffff80';c.stroke()
     }
   }
   if(kind==='rear'){
     for(let i=0;i<n;i++){
       c.rotate(step)
-      circle(c,r-pitch*.41,0,1.3,active?'#ac3b0a':'#10161d')
+      circle(c,r-pitch*.41,0,1.3,active?'#34404c':'#10161d')
     }
   }
   c.restore()
 }
 function spider(c,r){
-  c.save()
-  const s=r/70;c.scale(s,s)
-  circle(c,0,0,63,null,'#060b13',10)
-  circle(c,0,0,63,null,metal(c,64),7)
-  circle(c,0,0,60,null,'#131722',2)
-  for(let i=0;i<4;i++){
-    c.rotate(PI/2)
-    path(c,'M-20 3 Q-16 -24 -12 -59 Q-11 -70 0 -70 Q11 -70 12 -57 Q13 -32 22 -9 L18 12Z',gradient(c,-15,0,16,0,'#9ba6b0','#373e4c','#141922','#2a323e','#687483'),'#101620',2)
-    path(c,'M-8 -19 L-5 -46 Q0 -51 5 -46 L8 -19Z','#10151e','#687585',1)
-    bolt(c,0,-59,7.3)
+  c.save();c.scale(r/70,r/70)
+  const spun=c.createConicGradient?c.createConicGradient(-PI/3,0,0):metal(c,70)
+  if(c.createConicGradient)['#e4edf0','#858f99','#e6eef1','#fff','#95a3af','#c7d3db','#798592','#fcffff','#a3afb8','#e4edf0'].forEach((v,i)=>spun.addColorStop(i/9,v))
+  circle(c,0,1,69,'#0f171f','#06090e',2)
+  circle(c,0,0,67,spun,'#e7eff5',1.3)
+  for(let j=25;j<66;j+=1.1)circle(c,0,0,j,null,'#34465933',.4)
+  for(let j=0;j<60;j++){
+    c.rotate(TAU/60)
+    line(c,0,-65,0,j%5===0?-59:-62,j%5===0?1.9:1,'#35414b')
   }
-  circle(c,0,0,26,metal(c,27,black),'#06090c',2.3)
-  circle(c,0,0,22,'#131923','#515b68',1.7)
+  for(let i=0;i<3;i++){
+    c.rotate(TAU/3)
+    path(c,'M-30 -39 Q-34 -44 -28 -47 A55 55 0 0 1 28 -47 Q34 -43 30 -38 L18 -25 Q15 -22 11 -24 A28 28 0 0 0 -11 -24 Q-15 -22 -18 -25Z',gradient(c,0,-54,0,-23,'#090d13','#28303a','#0d1217'),'#fafcfe',1.45)
+    bolt(c,40,-23,7)
+  }
+  circle(c,0,0,24,metal(c,26,black),'#111821',2)
   c.restore()
 }
 function gearTexture(counts,index,pitch,front){
@@ -559,7 +455,7 @@ function gearTexture(counts,index,pitch,front){
       circle(c,0,0,22,metal(c,23),'#05080b',1.5)
       circle(c,0,0,19,'#151925','#576571',1.4)
       bolt(c,0,0,14)
-      circle(c,0,-33,3.2,'#ff7328','#ffd4a0')
+      circle(c,0,-33,3.2,'#ffffff','#1a2530')
     }
   })
 }
@@ -579,7 +475,7 @@ function armTexture(){
     path(c,'M14 -16 Q68 -10 157 -11 L149 -6 L30 -6Z','#adb9c03d')
     path(c,'M19 16 Q61 9 148 11 L138 6 L30 6Z','#060b1088')
     path(c,'M34 -6 L130 -6 L125 6 L29 6Z','#1d242e')
-    path(c,'M43 -5 L48 -5 L43 5 L38 5Z M51 -5 L55 -5 L50 5 L46 5Z','#f5681d')
+    path(c,'M43 -5 L48 -5 L43 5 L38 5Z M51 -5 L55 -5 L50 5 L46 5Z','#e1ecf1')
     c.fillStyle='#d2d9e0';c.font='italic bold 11px Arial';c.fillText('M985',61,4)
     bolt(c,0,0,15);bolt(c,158,0,10)
   })
@@ -590,8 +486,8 @@ function pedalTexture(){
     for(let j=-35;j<38;j+=10){line(c,j,-10,j,-14,3,'#828a93');line(c,j,10,j,13,3,'#080d14')}
     path(c,'M-37 -6 H-11 L-8 6 H-37Z M37 -6 H11 L8 6 H37Z','#05090f','#79848c',.7)
     for(let x of [-26,26]){
-      line(c,x-8,0,x+8,0,6,'#ff791a')
-      line(c,x-8,-2,x+8,-2,1,'#ffdc74')
+      line(c,x-8,0,x+8,0,6,'#c6d3db')
+      line(c,x-8,-2,x+8,-2,1,'#ffffff')
     }
     bolt(c,0,0,8,false)
   })
@@ -665,7 +561,7 @@ function frame(c,rear,front,theta){
   const {x,y}=rear
   const r=383
   c.save()
-  c.globalAlpha=.37
+  c.globalAlpha=.09
   circle(c,x,y,r,null,'#060a11',34)
   circle(c,x,y,r+14,null,'#738194',1.4)
   circle(c,x,y,r-17,null,'#526071',2)
@@ -674,10 +570,10 @@ function frame(c,rear,front,theta){
   c.globalAlpha=.23
   for(let j=0;j<32;j++){
     const a=theta+j*PI/16,b=a+(j%2?.95:-.95)
-    line(c,x+cos(b)*46,y+sin(b)*46,x+cos(a)*(r-25),y+sin(a)*(r-25),1.4,'#b7c5d5')
+    line(c,x+cos(b)*46,y+sin(b)*46,x+cos(a)*(r-25),y+sin(a)*(r-25),1.4,'#667881')
     line(c,x+cos(a)*(r-38),y+sin(a)*(r-38),x+cos(a)*(r-25),y+sin(a)*(r-25),3.3,'#8999ac')
   }
-  c.globalAlpha=.42
+  c.globalAlpha=.08
   function tube(x,y,X,Y,w){
     const a=Math.atan2(Y-y,X-x),i=sin(a)*w*.5,j=-cos(a)*w*.5
     line(c,x,y,X,Y,w+3,'#0a0e13')
@@ -691,24 +587,24 @@ function frame(c,rear,front,theta){
 }
 function arrow(c,x,y,angle,scale=1){
   c.save();c.translate(x,y);c.rotate(angle);c.scale(scale,scale)
-  path(c,'M-13 -7 L0 0 L-13 7 L-10 0Z','#ff7a2d')
+  path(c,'M-13 -7 L0 0 L-13 7 L-10 0Z','#394850')
   c.restore()
 }
 function rotation(c,hub,r,start,end){
-  c.beginPath();c.arc(hub.x,hub.y,r,start,end);c.lineWidth=2.5;c.strokeStyle='#ff8534';c.stroke()
+  c.beginPath();c.arc(hub.x,hub.y,r,start,end);c.lineWidth=2.5;c.strokeStyle='#394850';c.stroke()
   arrow(c,hub.x+r*cos(end),hub.y+r*sin(end),end+PI/2,1.04)
 }
 function leader(c,points){
   c.beginPath()
   for(let [x,y] of points)c.lineTo(x,y)
-  c.strokeStyle='#c0cbd5b0';c.lineWidth=1.45;c.stroke()
-  const [x,y]=points[0];circle(c,x,y,4.6,'#ff7527','#fff',1.6)
+  c.strokeStyle='#485861';c.lineWidth=1.45;c.stroke()
+  const [x,y]=points[0];circle(c,x,y,4.6,'#e0352b','#fff',1.6)
 }
 function flow(c,part,side){
   const a=part.angle, d=part.l*(side===1?.49:.53)
   const x=part.x+d*cos(a)+side*19*sin(a),y=part.y+d*sin(a)-side*19*cos(a)
   c.save();c.translate(x,y);c.rotate(a)
-  line(c,-29,0,23,0,2.2,'#ff8437');arrow(c,29,0,0,.96)
+  line(c,-29,0,23,0,2.2,'#394850');arrow(c,29,0,0,.96)
   c.restore()
 }
 class Drive{
@@ -756,8 +652,9 @@ class Drive{
     this.rear(c,a.x,a.y,rAngle)
     this.front(c,b.x,b.y,fAngle)
     // Keep the selected pitch circle legible between neighbouring sprockets.
-    circle(c,a.x,a.y,a.r-6.6,null,'#ff7322',3.4)
-    circle(c,a.x,a.y,a.r-8.6,null,'#ffe2a4',.9)
+    circle(c,a.x,a.y,a.r-6.6,null,'#e0352b',3.4)
+    circle(c,a.x,a.y,a.r-8.6,null,'#ffe5e5',.9)
+    circle(c,b.x,b.y,b.r-9,null,'#e0352b',3)
     drawChain(c,route,pitch,phase.chain)
     c.save()
     c.translate(guide.x,guide.y);c.rotate(ang);c.scale(1,84/93)
@@ -769,7 +666,7 @@ class Drive{
     path(c,'M-15 2 Q-10 38 -19 76 L-13 104 L21 117 L35 97 L15 68 L16 -1 Q0 -24 -15 2Z',gradient(c,-15,0,29,0,...black),'#0c1018',2)
     path(c,'M-8 22 L8 26 L9 59 L-10 68Z','#111722','#697481',1.2)
     path(c,'M-16 74 L14 66 L25 84 L-10 91Z','#303944','#828a96',1)
-    line(c,-7,78,12,74,3,'#ff7222')
+    line(c,-7,78,12,74,3,'#e0eaf0')
     bolt(c,0,0,13);bolt(c,2,97,7,false);c.restore()
     const crank=fAngle-.63
     this.arm(c,b.x,b.y,crank)
@@ -804,7 +701,7 @@ function comparison(canvas,p,t){
     circle(c,81,110,55,null,'#526070',4)
     c.save();c.translate(a.x,a.y);c.rotate(revs*TAU)
     for(let i=0;i<12;i++){c.rotate(PI/6);line(c,0,0,55,0,1,'#7990a6')}
-    circle(c,0,-55,6,'#fff','#ff721c',3)
+    circle(c,0,-55,6,'#fff','#e0352b',3)
     c.restore()
     for(const [u,n,rot] of [[a,p.rear[j*6],revs],[b,p.front[1],t]]){
       c.save();c.translate(u.x,u.y);c.rotate(rot*TAU)
@@ -818,18 +715,18 @@ function comparison(canvas,p,t){
     c.stroke()
     for(let i=0;i<route.length;i+=pitch){
       const pt=route.at(i+t*p.front[1]*pitch)
-      circle(c,pt.x,pt.y,2.35,i===0?'orange':'#4b535f')
+      circle(c,pt.x,pt.y,2.35,i===0?'#e0352b':'#4b535f')
     }
     const tangent=route.parts[0]
-    line(c,a.x,a.y,tangent.x,tangent.y,4,'#ff8939')
+    line(c,a.x,a.y,tangent.x,tangent.y,4,'#ff5650')
     circle(c,a.x,a.y,4,'white')
     c.save();c.translate(tangent.x,tangent.y);c.rotate(tangent.angle)
-    line(c,0,-9,56,-9,3.2,'#ff8135')
-    arrow(c,60,-9,0,1);c.restore()
-    c.font='bold 23px Arial,sans-serif';c.fillStyle='#ffc193'
+    line(c,0,-9,56,-9,3.2,'#ff5650')
+    path(c,'M60 -9L47 -16L50 -9L47 -2Z','#ff5650');c.restore()
+    c.font='bold 23px Arial,sans-serif';c.fillStyle='#ffffff'
     c.fillText('后轮 '+revs.toFixed(2)+' 圈',155,196)
     line(c,28,222,282,222,7,'#444f5e')
-    line(c,28,222,28+254*revs*p.rear[6]/p.front[1],222,7,'#ff7431')
+    line(c,28,222,28+254*revs*p.rear[6]/p.front[1],222,7,'#f1f6fc')
     c.restore()
   }
   c.restore()
@@ -1015,7 +912,33 @@ for(const id of ['front','rear']){
     if(btn)set({[id==='front'?'left':'right']:+btn.dataset.gear})
   }
 }
+for(const input of all('.scale input')){
+  const lo=+input.min,hi=+input.max,step=+input.step
+  const change=v=>set({[input.id]:Math.max(lo,Math.min(hi,Math.round(v/step)*step))})
+  const turn=e=>{
+    const r=input.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2
+    if(Math.hypot(x,y)<r.width*.20)return
+    const a=Math.atan2(x,-y)*180/Math.PI
+    if(Math.abs(a)>158)return
+    change(lo+(hi-lo)*(a+135)/270)
+  }
+  let start
+  input.onpointerdown=e=>{
+    e.preventDefault();input.setPointerCapture(e.pointerId)
+    const r=input.getBoundingClientRect()
+    start={x:e.clientX,y:e.clientY,v:+input.value,arc:Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)>r.width*.31}
+    if(start.arc)turn(e)
+  }
+  input.onpointermove=e=>{
+    if(!input.hasPointerCapture(e.pointerId)||!start)return
+    if(start.arc)turn(e)
+    else change(start.v+(e.clientX-start.x+start.y-e.clientY)*(hi-lo)/155)
+  }
+  input.onlostpointercapture=()=>{start=null}
+  for(const b of input.closest('.knob').querySelectorAll('button'))b.onclick=()=>change(+input.value+step*Number(b.dataset.step))
+}
 function playbackUI(){
+  $('lamp').classList.toggle('on',playing)
   $('play').innerHTML=icon(playing?'pause':'play')
   $('play').setAttribute('aria-label',playing?'暂停动画':'播放动画')
   $('rate').textContent=rate+'×'
@@ -1032,6 +955,7 @@ function set(change){
   Object.assign(state,change)
   metrics=calculate(params,state)
   const m=metrics
+  $('leds').style.height=Math.min(11,Math.max(1,Math.round(3*Math.log2(m.effort+1))))*6+'px'
   changing=phase.frontT!==m.front||phase.rearT!==m.rear
   dirty=true
   for(const id of ['front','rear']){
@@ -1042,7 +966,7 @@ function set(change){
   for(const id of ['cadence','grade']){
     const e=$(id)
     e.value=state[id]
-    e.style.setProperty('--fill',(e.value-e.min)*100/(e.max-e.min)+'%')
+    e.parentElement.style.setProperty('--turn',(-135+270*(e.value-e.min)/(e.max-e.min))+'deg')
     txt(id+'Val',state[id])
     e.setAttribute('aria-valuetext',state[id]+(id==='grade'?'%':' 转每分钟'))
   }
@@ -1072,7 +996,7 @@ function advice(){
     }
     return `<b>大飞轮让上坡更省力。</b> 链条拉力相同，后飞轮越大，力臂越长。右 1 挡的后轮扭矩是右 7 挡的 ${boost} 倍。${left>1?'还觉得重，可以把左手也降一挡。':'现在是最轻的挡位。'}`
   }
-  if(right>=6)return `<b>小飞轮让平路提速。</b> ${fixed}，换到右 ${right} 挡，同样踩一圈能多走 ${f(m.distance-vs.distance)} 米。代价是力臂变短，同样用力，后轮扭矩少了 ${Math.round((1-m.torque/vs.torque)*100)}%。`
+  if(right>=6)return `<b>小飞轮让平路提速。</b> ${fixed}，换到右 ${right} 挡，比右 1 挡每圈多走 ${f(m.distance-vs.distance)} 米。代价是力臂变短，同样用力，后轮扭矩少了 ${Math.round((1-m.torque/vs.torque)*100)}%。`
   if(right<=2)return `<b>低挡起步，轻松蹬起来。</b> 每踩一圈前进 ${f(m.distance)} 米。等脚下转快了，再用食指升挡，相同踏频下就能骑得更快。`
   if(left===3)return `<b>大牙盘让链条走得更远。</b> 踩一圈拉过 ${m.front} 节链条。同样的脚力分到更长的距离上，链条拉力更小，爬坡就更费劲。`
   return `<b>${fixed}，右手微调。</b> 平路骑顺了，用食指升挡，踩一圈走得更远。遇到上坡，用拇指降挡，换到更大的后飞轮会更省力。`
@@ -1165,13 +1089,13 @@ function compare(){
   }
   open('大齿轮带小齿轮，为什么更费力？',`
     <p>左手都用 <b>2 挡（${a.front} 齿）</b>。脚踏转一圈，两条链都走 ${a.front} 节。看白点绕后轮转了几圈。</p>
-    <canvas id="twin" width="620" height="246" aria-label="左侧右手 1 挡，右侧右手 7 挡。橙色线条从后轮轴心指向齿片边缘，表示力臂。"></canvas>
+    <canvas id="twin" width="620" height="246" aria-label="左侧右手 1 挡，右侧右手 7 挡。红色线条从后轮轴心指向齿片边缘，表示力臂。"></canvas>
     <div class="result"><strong id="demoLabel">脚踏 0.00 圈</strong><button class="secondary" id="replay">暂停</button></div>
     <h3>同样的踏频，右 7 挡的车速是右 1 挡的 ${times} 倍</h3>
     <div class="result">${box(a,1)}${box(b,7)}</div>
     <p class="small" style="margin-top:8px">按 ${state.cadence} rpm 算车速，按相同的曲柄扭矩 ${params.torque} N·m 比较后轮扭矩。</p>
-    <h3>橙色线是力臂，越短就越费力</h3>
-    <p>橙色箭头表示链条的拉力。从后轮轴心到链条的橙色线，就像一把扳手。换到右 7 挡，链条拉的位置更靠近轮轴。要得到相同的后轮扭矩，脚就得用约 <strong class="orange">${times} 倍</strong> 的力。</p>
+    <h3>红色线是力臂，越短就越费力</h3>
+    <p>红色箭头表示链条的拉力。从后轮轴心到链条的红色线，就像一把扳手。换到右 7 挡，链条拉的位置更靠近轮轴。要得到相同的后轮扭矩，脚就得用约 <strong class="orange">${times} 倍</strong> 的力。</p>
     <p>前牙盘越大，每圈拉过的链条越长，同样脚力下链条拉力就越小。上坡用小牙盘配大飞轮，能把更多扭矩传给后轮。平路骑顺后，换小飞轮能让每一脚走得更远。</p>
     <div class="formbuttons"><button class="secondary" id="demoHill">试试上坡</button><button class="primary" id="demoFast">试试平路加速</button></div>`)
   demo={progress:reduced?1:0,running:!reduced}
