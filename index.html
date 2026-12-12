@@ -1,0 +1,1252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f8">
+<title>千里行 M985 · 21 速变速模拟器</title>
+<style>:root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",Arial,sans-serif;color:#191e27;--orange:#f45c18;--muted:#687180;--stroke:#e2e5ea;--n:Arial,Helvetica,sans-serif;--gap:22px;--radius:20px;background:#f4f6f8;font-synthesis:weight style;color-scheme:light}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+button,input{font:inherit;color:inherit;touch-action:manipulation}
+button{border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0;background:none;line-height:1.35;transition:color .15s, background .15s, border-color .15s,box-shadow .15s,transform .15s;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffab59;outline-offset:2px}
+button:active{transform:scale(.97)}
+button:disabled{cursor:default;opacity:.6}
+i[data-icon]{display:inline-flex;align-items:center;justify-content:center;flex:none;font-style:normal}
+svg{width:1.25em;height:1.25em;flex:none;display:block}
+.wrap{width:min(92%,1280px);margin:auto}
+header{background:white;border-bottom:1px solid #e6e9ee}
+.bar,.brand,nav,.stagebar,.transport,.gearstate,.heading,h2,h3,.hints,label,.stats span,.presets,footer,.dialoghead,.formbuttons,.result{display:flex;align-items:center}
+.bar,.stagebar,.hints,.heading,footer,.dialoghead,.result{justify-content:space-between}
+.bar{height:76px}
+.brand{gap:13px}
+.brand img{width:52px}
+h1{font-size:1.44rem;letter-spacing:-.6px;font-weight:800}
+h1 b{font:italic 900 1.58rem var(--n);letter-spacing:-1.3px;margin-left:2px}
+.sub{font-size:1.08rem;font-weight:500;padding-left:19px;margin-left:6px;border-left:1px solid #d9dfe4;line-height:1.22;color:#505969}
+nav{gap:24px;font-size:.94rem;font-weight:550}
+nav button{height:40px;white-space:nowrap}
+nav svg{width:19px;height:19px}
+.outline{border-radius:11px;padding:0 15px;border:1px solid #dce0e6;box-shadow:0 1px 2px #171e2e05}
+main.wrap{display:grid;grid-template-columns:minmax(0,2.04fr) minmax(370px,1fr);gap:var(--gap);padding-top:26px;padding-bottom:14px}
+.panel{background:white;border-radius:var(--radius);box-shadow:0 3px 8px #1c2d4605,0 1px 2px #1c2d4605,0 0 0 1px #141e320d;overflow:hidden;min-width:0}
+.display{display:flex;flex-direction:column}
+.stage{isolation:isolate;flex:1;position:relative;color:white;background:radial-gradient(ellipse at 51% 43%,#2d3641 0%,#1e252e 52%,#10141b 100%);overflow:hidden;min-height:390px;display:flex;align-items:center;justify-content:center}
+.stage:before,.stage:after{position:absolute;content:"";inset:0;pointer-events:none;z-index:-1}
+.stage:before{background-image:linear-gradient(#c8def609 1px,transparent 1px),linear-gradient(90deg,#c8def609 1px,transparent 1px);background-size:34px 34px;background-position:center}
+.stage:after{background:radial-gradient(ellipse at center,transparent 58%,#080e1650)}
+.drawing{position:absolute;width:100%;height:100%;display:grid;place-items:center;container-type:size}
+canvas{display:block}
+#drive{width:100%;height:100%;position:absolute;inset:0}
+.stagebar,.stagebottom{position:absolute;left:24px;right:22px;z-index:2;pointer-events:none}
+.stagebar button,.stagebottom button{pointer-events:auto}
+.stagebar{top:19px}
+.gearstate{gap:9px;color:#d1d6dd;font-size:.95rem;font-weight:500}
+.gearstate b{color:#fff;font:italic 700 1.8rem var(--n);letter-spacing:-1px;padding-right:2px}
+.gearstate em{height:21px;transform:skewX(-18deg);width:1.5px;background:#75808d;margin:0 5px}
+.transport{gap:9px}
+.transport button,#expand{height:36px;color:#f8f9fb;font-size:.9rem;font-weight:500;background:#ffffff0e;box-shadow:inset 0 0 0 1px #ffffff29;border-radius:10px;padding:0 13px;backdrop-filter:blur(8px)}
+#rate{font-family:var(--n);min-width:57px;padding:0 8px;font-weight:600}
+#play,#expand{width:36px;padding:0}
+#play svg{width:18px}
+.stagebottom{display:flex;justify-content:center;align-items:center;bottom:10px;height:36px}
+#expand{position:absolute;right:0;background:transparent;box-shadow:none;color:#d7dce3}
+.revolution{display:flex;align-items:center;gap:9px;font-size:.91rem;color:#e3e6ea}
+.revolution b,.callout b{color:#ff823e;font-weight:700;font-family:var(--n);font-variant-numeric:tabular-nums}
+.revolution b{font-size:1.05em}
+.revolution i{color:#c3cbd6}
+.revolution em{font-style:normal;color:#8f9aaa;margin:0 10px}
+.callout{position:absolute;display:inline-flex;align-items:center;gap:.44em;white-space:nowrap;font-size:clamp(14px,1.93cqw,18px);font-weight:550;line-height:1;z-index:1;text-shadow:0 1px 4px #161e27}
+.callout b{font-size:1.12em}
+.fore{transform:translateX(-100%)}
+.back{transform:translateY(-100%)}
+.stats{display:grid;grid-template-columns:.93fr 1.06fr 1.05fr 1.1fr;align-items:center;min-height:127px;padding:22px 0}
+.stats button{display:block;text-align:left;padding:0 0 0 clamp(17px,2.2vw,36px);white-space:nowrap;line-height:1.1}
+.stats button+button{border-left:1px solid #e6e9ed}
+.stats span{color:#596373;font-size:.92rem;font-weight:550;line-height:1.4;gap:7px;margin-bottom:10px}
+.stats i{color:var(--orange);font-size:1.02rem}
+.stats strong{font:700 clamp(1.9rem,2.7vw,2.36rem)/1.05 var(--n);letter-spacing:-1.45px;font-variant-numeric:tabular-nums}
+.stats small{font:500 .9rem var(--n);color:var(--muted);margin-left:6px}
+.stats button:last-child strong,.stats button:last-child small{color:#e84d09}
+.controls{padding:24px 26px 23px;display:flex;flex-direction:column;justify-content:space-between;gap:23px;min-height:clamp(538px,40.4vw,578px)}
+h2{font-size:1.23rem;letter-spacing:-.4px;font-weight:700;gap:10px}
+h2 i{color:var(--orange)}
+h2 svg{width:23px;height:23px}
+.reset{font-size:.9rem;gap:5px;color:var(--muted);min-height:30px}
+h3,label{gap:9px;font-size:1.02rem;line-height:1.5;font-weight:620}
+.hand{font-size:.84rem;padding:2px 8px;background:#eef1f5;color:#555f6d;border-radius:6px;font-weight:550}
+.current{margin-left:auto;font-size:.9rem;color:var(--muted);font-weight:500}
+.switches{display:grid;gap:7px;margin-top:12px}
+.front{grid-template-columns:repeat(3,1fr);gap:10px}
+.rear{grid-template-columns:repeat(7,1fr)}
+.switches button{font-family:var(--n);background:#f6f7f9;border-radius:11px;box-shadow:inset 0 0 0 1px #e6e9ed;height:51px;gap:8px}
+.switches b{font-size:1.25rem;line-height:1.1}
+.switches small{font-size:.82rem;color:var(--muted);font-weight:500}
+.switches button[aria-pressed=true],.primary{color:white;background:#f45b15;box-shadow:inset 0 1px 0 #ffffff1c,0 3px 7px #ee581635}
+.switches button[aria-pressed=true] small{color:white}
+.switches .ringicon{margin-right:2px;width:var(--size);height:var(--size);opacity:.85}
+.rear button{height:58px;flex-direction:column;gap:4px;border-radius:9px}
+.rear b{font-size:1.14rem}
+.rear small{font-size:.77rem}
+.hints{margin-top:8px;color:var(--muted);font-size:.84rem}
+.rule{width:100%;height:1px;background:#e9ebef}
+label i{color:#475062}
+label output{margin-left:auto;font:700 1.4rem var(--n);letter-spacing:-.5px}
+label span{font:500 .93rem var(--n);color:#515c69;margin-left:-4px}
+input[type=range]{cursor:pointer;width:100%;display:block;margin:6px 0 0;background:transparent;height:26px;appearance:none;--fill:50%;padding:0;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:10px;background:linear-gradient(90deg,var(--orange) var(--fill),#e8ebef var(--fill))}
+input[type=range]::-moz-range-track{height:6px;border-radius:10px;background:linear-gradient(90deg,var(--orange) var(--fill),#e8ebef var(--fill))}
+input[type=range]::-webkit-slider-thumb{appearance:none;background:#fff;border:5px solid var(--orange);height:20px;width:20px;border-radius:50%;margin-top:-7px;box-shadow:0 2px 4px #1b243129}
+input[type=range]::-moz-range-thumb{background:white;border:5px solid var(--orange);height:10px;width:10px;border-radius:50%;box-shadow:0 2px 4px #1b243129}
+.slider .hints{margin-top:0;font-size:.82rem}
+.scene,footer{grid-column:1/-1}
+.scene{min-height:159px;display:grid;grid-template-columns:31% 1fr auto;align-items:center;gap:28px;padding-right:30px}
+.landscape{position:relative;width:100%;height:100%;mask-image:linear-gradient(90deg,#000 81%,transparent)}
+#ride{width:100%;height:100%;position:absolute}
+.coach{padding:21px 0}
+.presets{gap:9px}
+.presets button,.compare,.formbuttons button,.primary,.secondary{font-size:.94rem;font-weight:580;border-radius:10px;min-height:40px;padding:0 15px;white-space:nowrap}
+.presets button{background:#f4f6f8;color:#56606e}
+.presets button[aria-pressed=true]{background:#fff0e8;color:#db4b06;box-shadow:inset 0 0 0 1px #ffceaf}
+.coach p{color:#505a68;line-height:1.75;margin-top:12px;font-size:1rem;max-width:42em}
+.coach b{color:#19232e}
+.compare{height:44px;color:#fff;background:#202733;padding:0 19px}
+footer{margin-top:-5px;color:#6b7583}
+footer button{gap:7px;min-height:31px;font-size:.88rem;text-align:left}
+footer i{font-size:.86rem}
+body.zoom,body:has(dialog[open]){overflow:hidden}
+.zoom .stage{position:fixed;inset:0;z-index:10;min-height:0}
+dialog{border:none;padding:0;max-height:90dvh;max-width:min(94vw,660px);width:660px;color:inherit;border-radius:22px;box-shadow:0 25px 180px #09122244;overscroll-behavior:contain}
+dialog::backdrop{background:#111a29a6;backdrop-filter:blur(4px)}
+.dialoghead{position:sticky;top:0;background:#fff;padding:21px 25px 15px;z-index:1}
+.dialoghead button{width:34px;height:34px;background:#f0f2f5;border-radius:50%}
+#body{padding:0 26px 26px;line-height:1.65;color:#46515f}
+#body h3{margin:19px 0 9px;color:#18212e}
+#body p+p{margin-top:10px}
+#body .small,#body small{font-size:.88rem;color:#647080}
+#body a{color:#bb420b;text-underline-offset:3px}
+#body strong,#body b{color:#1e2935}
+#body .orange,#body .selected b{color:#d64b09}
+.formgrid{display:grid;gap:8px;grid-template-columns:repeat(3,1fr)}
+.formgrid.seven{grid-template-columns:repeat(7,1fr)}
+.formgrid label{display:block;font-size:.89rem;font-weight:500;color:#596473}
+.formgrid input{width:100%;height:41px;display:block;border:1px solid #d5dae1;background:#fafbfd;border-radius:8px;padding:0 10px;font:600 1rem var(--n);margin-top:5px;appearance:textfield;-moz-appearance:textfield}
+.formgrid input::-webkit-inner-spin-button{appearance:none}
+.formbuttons{margin-top:19px;justify-content:flex-end;gap:12px}
+.secondary{background:#f1f3f6;color:#384354}
+#error{color:#bb3020;margin-top:10px;font-size:.9rem}
+.explanation,.formula{margin:11px 0;padding:14px 18px;background:#f6f8fa;border-radius:12px}
+.formula.selected{box-shadow:inset 0 0 0 1px #ffbd98;background:#fff7f2}
+.formula p{font-size:.94rem}
+.formula b{display:block;margin-bottom:4px}
+#twin{width:100%;height:auto;background:radial-gradient(ellipse at 50% 50%,#29333e,#141a21);border-radius:14px;margin:14px 0 10px}
+.result{gap:14px}
+.result>div{flex:1;padding:10px 12px;background:#f4f6f8;border-radius:11px;font-variant-numeric:tabular-nums}
+#body .result b{display:block;font-size:.98rem}
+#body .result p{font-size:.9rem}
+#body .result p+p{margin:0}
+@media (hover:hover){
+  .plain:hover,.reset:hover,footer button:hover,.stats button:hover span{color:#dc500c}
+  .secondary:hover,.outline:hover,.dialoghead button:hover{background:#eef1f5}
+  .switches button[aria-pressed=false]:hover,.presets button[aria-pressed=false]:hover{box-shadow:inset 0 0 0 1px #ffab7e;background:#fff6ef}
+  .primary:hover{background:#e7500e}
+  .transport button:hover,#expand:hover{background:#ffffff27}
+  .compare:hover{background:#344052}
+}
+@media(max-width:1160px){
+ :root{--gap:17px}
+ .wrap{width:94%}
+ .controls{padding:21px 20px;gap:20px;min-height:515px}
+ .scene{gap:18px;grid-template-columns:27% 1fr auto;padding-right:22px}
+ .stats{min-height:114px}
+ .stats button{padding-left:16px}
+ .stats span{font-size:.88rem;gap:5px}
+ .stats small{font-size:.8rem;margin-left:4px}
+ .stats strong{font-size:1.85rem}
+ .presets button{padding:0 12px}
+ .stagebar{top:16px;left:18px;right:18px}
+ .stagebottom{bottom:10px;left:15px;right:14px}
+}
+@media(max-width:990px){
+ .wrap{width:95%}
+ main.wrap{grid-template-columns:minmax(0,1.55fr) minmax(327px,1fr);padding-top:17px}
+ .controls{padding:19px 17px;min-height:490px;gap:16px}
+ .switches{gap:5px}
+ .switches button{gap:4px}
+ .scene{grid-template-columns:25% 1fr auto;gap:14px;padding-right:16px}
+ .presets{gap:6px}
+ .presets button,.compare{padding:0 10px;gap:5px;font-size:.88rem}
+ .stats{padding:14px 0;min-height:104px}
+ .stats button{text-align:center;padding:0}
+ .stats span{justify-content:center;font-size:.82rem}
+ .stats span i{display:none}
+ .stats strong{font-size:1.6rem}
+ .revolution{font-size:.86rem}
+ .brand{gap:10px}
+}
+@media(max-width:840px){
+ :root{--gap:15px;--radius:17px}
+ .wrap{width:min(94%,720px)}
+ main.wrap{grid-template-columns:1fr}
+ .bar{height:66px}
+ .brand{gap:9px}
+ h1{font-size:1.18rem}
+ h1 b{font-size:1.3rem}
+ .brand img{width:44px}
+ .sub{font-size:.93rem;padding-left:12px;margin-left:2px}
+ nav{gap:14px;font-size:.9rem}
+ .stage{min-height:0;aspect-ratio:1.85;flex:none}
+ .stagebar{top:14px}
+ .stats span{font-size:.88rem}
+ .stats span i{display:inline-flex}
+ .stats strong{font-size:1.9rem}
+ .stats small{font-size:.86rem}
+ .controls{display:grid;grid-template-columns:1fr 1fr;gap:18px 26px;padding:18px 22px;min-height:0}
+ .heading,.shifter,.rule{grid-column:1/-1}
+ .switches{gap:9px;margin-top:8px}
+ .front button{height:44px;gap:9px}
+ .rear button{height:48px;flex-direction:row;gap:6px}
+ .scene{position:relative;display:flex;flex-wrap:wrap;gap:12px;padding:0 20px 20px}
+ .landscape{width:100%;height:145px;position:absolute;top:0;left:0;mask-image:none}
+ .coach{margin-top:144px;padding:14px 0 0;width:100%}
+ .presets button{flex:1}
+ .compare{width:100%;height:43px}
+ .zoom .stage{aspect-ratio:auto}
+}
+@media(max-width:610px){
+ :root{--gap:12px;--radius:15px}
+ .wrap{width:calc(100% - 24px)}
+ main.wrap{padding-top:12px}
+ .bar{height:60px}
+ .brand{gap:6px;display:grid;grid-template-columns:auto 1fr;row-gap:1px}
+ .brand img{width:40px;grid-row:1/3}
+ h1{font-size:1rem}
+ h1 b{font-size:1.08rem;letter-spacing:-.7px;margin-left:0}
+ .sub{font-size:.76rem;line-height:1.25;border:0;margin:0;padding:0}
+ nav{gap:10px;font-size:.82rem}
+ nav button{gap:5px}
+ nav svg{width:16px;height:16px}
+ .outline{height:34px;border-radius:9px;padding:0 9px}
+ .stage{aspect-ratio:1.48}
+ .stagebar{left:14px;top:10px;right:11px}
+ .gearstate{gap:5px;font-size:.82rem}
+ .gearstate b{font-size:1.36rem}
+ .gearstate em{height:15px;margin:0 4px}
+ .transport{gap:6px}
+ .transport button,#expand{padding:0 9px;height:31px;gap:4px;font-size:.79rem;border-radius:8px}
+ #play,#expand{width:31px}
+ #play svg{width:15px}
+ #rate{min-width:47px;padding:0 5px}
+ .stagebottom{left:8px;right:9px;height:31px;bottom:4px}
+ .revolution{font-size:.8rem;gap:6px}
+ .revolution em{margin:0 6px}
+ .callout{font-size:clamp(12.5px,3.25cqw,15px);gap:4px}
+ .stats{min-height:85px;padding:14px 0}
+ .stats button{position:relative}
+ .stats strong{font-size:clamp(1.23rem,5.4vw,1.7rem);letter-spacing:-.8px}
+ .stats span{font-size:clamp(.75rem,3.1vw,.85rem);margin-bottom:8px;gap:4px}
+ .stats small{font-size:.67rem;margin-left:3px}
+ .stats span i{display:none}
+ .controls{padding:13px 15px 17px;gap:14px 21px}
+ h2{font-size:1.09rem;gap:7px}
+ h2 svg{width:20px;height:20px}
+ .hand{font-size:.78rem;padding:2px 6px}
+ h3,label{font-size:.94rem;gap:7px}
+ .current,.reset{font-size:.84rem}
+ .switches{gap:6px}
+ .switches b{font-size:1.1rem}
+ .rear button{flex-direction:column;gap:2px;height:49px}
+ .front button{height:41px;gap:7px}
+ .hints,.slider .hints{font-size:.77rem}
+ label output{font-size:1.16rem}
+ label span{font-size:.8rem}
+ input[type=range]{margin-top:4px}
+ .scene{padding:0 14px 15px}
+ .landscape{height:126px}
+ .coach{margin-top:126px}
+ .presets button{font-size:.84rem;padding:0 6px}
+ .coach p{font-size:.95rem;margin-top:10px}
+ footer{margin:0;align-items:flex-start;gap:9px}
+ footer button{font-size:.77rem;line-height:1.6;gap:4px}
+ #math{white-space:nowrap}
+ .dialoghead{padding:14px 16px 10px}
+ #body{padding:0 16px 17px;font-size:.95rem}
+ .formgrid{gap:6px}
+ .formgrid.seven{grid-template-columns:repeat(4,1fr)}
+ .formgrid label{font-size:.81rem}
+ .formgrid input{padding:0 6px}
+ .result{gap:7px}
+ .result>div{padding:9px}
+ #body .result p{font-size:.81rem}
+ .formbuttons button{padding:0 12px}
+}
+@media(max-width:374px){
+ nav .plain span,.revolution i{display:none}
+ .wrap{width:calc(100% - 16px)}
+ .controls{padding:11px;gap:13px}
+ .stats small{font-size:.61rem}
+ .stats strong{font-size:1.17rem}
+ .presets button i{display:none}
+ .switches{gap:4px}
+ .stage{aspect-ratio:1.4}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+
+@media(min-width:611px) and (max-width:730px){.stage{aspect-ratio:1.73}}
+@media(min-width:841px) and (max-width:1060px){.stagebottom{bottom:6px}}
+@media(max-width:610px){.dialoghead h2{font-size:1.03rem}.dialoghead button{flex-shrink:0}.formgrid input{min-width:0}}
+</style>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNTYgNDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiA8ZyBzdHJva2U9IiNmNDVjMTgiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogPGNpcmNsZSBjeD0iMTIiIGN5PSIyNyIgcj0iOS40Ii8+PGNpcmNsZSBjeD0iNDQiIGN5PSIyNyIgcj0iOS40Ii8+CiA8cGF0aCBkPSJNMTIgMjcgMjMgMTNoMTVMMjYgMjdIMTJabTE0IDBMMjAgOG0tNCAwaDEwbTE4IDE5TDM1IDRoNyIvPgogPC9nPgo8L3N2Zz4K">
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNTYgNDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiA8ZyBzdHJva2U9IiNmNDVjMTgiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogPGNpcmNsZSBjeD0iMTIiIGN5PSIyNyIgcj0iOS40Ii8+PGNpcmNsZSBjeD0iNDQiIGN5PSIyNyIgcj0iOS40Ii8+CiA8cGF0aCBkPSJNMTIgMjcgMjMgMTNoMTVMMjYgMjdIMTJabTE0IDBMMjAgOG0tNCAwaDEwbTE4IDE5TDM1IDRoNyIvPgogPC9nPgo8L3N2Zz4K" width="52" height="40" alt=""><h1>千里行 <b>M985</b></h1><span class="sub">21 速变速模拟器</span></div>
+    <nav>
+      <button class="plain" id="learn" aria-label="变速原理"><i data-icon="book"></i><span>变速原理</span></button>
+      <button class="outline" id="settings" aria-label="车辆参数"><i data-icon="gear"></i><span>车辆参数</span></button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="display panel" aria-label="实时传动模拟">
+    <div class="stage" id="stage">
+      <div class="stagebar">
+        <div class="gearstate" aria-live="polite"><span>左</span><b id="left">2</b><em></em><span>右</span><b id="right">4</b></div>
+        <div class="transport">
+          <button id="single" aria-label="慢动作踩一圈"><i data-icon="lap"></i>踩一圈</button>
+          <button id="rate" aria-label="动画播放速度" title="切换动画播放速度">0.5×</button>
+          <button class="pause" id="play" aria-label="暂停动画"><i data-icon="pause"></i></button>
+        </div>
+      </div>
+      <div class="drawing">
+        <canvas id="drive" width="900" height="460" aria-label="链条从左侧后飞轮上方向右移动，绕过前牙盘，经过下方后拨导轮返回。橙色标出当前啮合的齿片。"></canvas>
+        <div class="callout back">后飞轮 <b id="backTeeth">20T</b></div>
+        <div class="callout fore">前牙盘 <b id="frontTeeth">34T</b></div>
+      </div>
+      <div class="stagebottom">
+        <div class="revolution" id="revolution"><i data-icon="rotate"></i><span id="turns"></span></div>
+        <button id="expand" aria-label="放大传动动画"><i data-icon="expand"></i></button>
+      </div>
+    </div>
+    <div class="stats" aria-label="实时骑行数据">
+      <button data-metric="ratio"><span><i data-icon="cog"></i>传动比</span><strong id="ratio">1.70</strong></button>
+      <button data-metric="speed"><span><i data-icon="speed"></i>理论车速</span><strong id="speed">16.7</strong><small>km/h</small></button>
+      <button data-metric="torque"><span><i data-icon="torque"></i>后轮扭矩</span><strong id="torque">16.8</strong><small>N·m</small></button>
+      <button data-metric="effort"><span><i data-icon="bolt"></i>相对踩踏力度</span><strong id="effort">1.00</strong><small>倍</small></button>
+    </div>
+  </section>
+  <section class="controls panel" aria-label="变速控制">
+    <div class="heading"><h2><i data-icon="sliders"></i>变速控制</h2><button class="reset" id="reset"><i data-icon="reset"></i>重置</button></div>
+    <div class="shifter">
+      <h3><span class="hand">左手</span>前牙盘 <span class="current" id="frontTitle"></span></h3>
+      <div class="switches front" role="group" aria-label="左手前牙盘" id="front"></div>
+    </div>
+    <div class="shifter">
+      <h3><span class="hand">右手</span>后飞轮 <span class="current" id="rearTitle"></span></h3>
+      <div class="switches rear" role="group" aria-label="右手后飞轮" id="rear"></div>
+      <div class="hints"><span>拇指降挡 · 更省力</span><span>食指升挡 · 骑得快</span></div>
+    </div>
+    <div class="rule"></div>
+    <div class="slider"><label for="cadence"><i data-icon="cadence"></i>踏频 <output id="cadenceVal">75</output><span>rpm</span></label>
+      <input type="range" id="cadence" min="30" max="120" value="75"><div class="hints"><span>30</span><span>120</span></div>
+    </div>
+    <div class="slider"><label for="grade"><i data-icon="mountain"></i>坡度 <output id="gradeVal">0</output><span>%</span></label>
+      <input type="range" id="grade" min="0" max="15" step="0.5" value="0"><div class="hints"><span>平路 0%</span><span>陡坡 15%</span></div>
+    </div>
+  </section>
+  <section class="scene panel" aria-label="骑行场景">
+    <div class="landscape"><canvas id="ride" width="430" height="164" aria-label="骑手按模拟踏频蹬车，路面随坡度变化"></canvas></div>
+    <div class="coach">
+      <div class="presets" role="group" aria-label="一键切换骑行场景">
+        <button data-preset="flat"><i data-icon="road"></i>平路巡航</button>
+        <button data-preset="hill"><i data-icon="mountain"></i>上坡省力</button>
+        <button data-preset="fast"><i data-icon="wind"></i>平路加速</button>
+      </div>
+      <p id="hint"></p>
+    </div>
+    <button class="compare" id="compare"><i data-icon="compare"></i>对比 1 挡和 7 挡</button>
+  </section>
+  <footer><button id="params"><i data-icon="edit"></i><span id="paramText">示例参数</span></button><button id="math"><i data-icon="info"></i>数据怎么算？</button></footer>
+</main>
+<dialog id="dialog" aria-labelledby="title">
+  <div class="dialoghead"><h2 id="title"></h2><button aria-label="关闭" id="close"><i data-icon="close"></i></button></div>
+  <div id="body"></div>
+</dialog>
+<script>
+'use strict';
+const {example,initial,validate,calculate}=(()=>{
+const example = {
+  front:[24,34,42], rear:[28,24,22,20,18,16,14],
+  circumference:2180, mass:85, crank:170, torque:30, efficiency:95
+}
+const initial = {left:2,right:4,cadence:75,grade:0}
+function validate(p) {
+  for (const [list,count,low,high,sign,desc] of [[p.front,3,16,60,1,'前牙盘'],[p.rear,7,11,42,-1,'后飞轮']]) {
+    if(list.length !== count || list.some(n=>!Number.isInteger(n)||n<low||n>high)) return desc+'请填 '+low+' 至 '+high+' 之间的整数。'
+    if(list.some((n,i)=> i && sign*(n-list[i-1])<=0)) return desc+'齿数要按挡位从'+(sign>0?'小到大':'大到小')+'排列，不能重复。'
+  }
+  for (const [key,min,max,label] of [['circumference',1200,2800,'轮周长'],['mass',25,220,'总质量'],['crank',120,210,'曲柄长度'],['torque',5,100,'参考曲柄扭矩'],['efficiency',60,100,'传动效率']]) {
+    if (!Number.isInteger(p[key]) || p[key]<min || p[key]>max) return label+'请填 '+min+' 至 '+max+' 之间的整数。'
+  }
+  return ''
+}
+function model(p, {left,right,cadence,grade}){
+  const front=p.front[left-1],rear=p.rear[right-1],ratio=front/rear
+  const wheel=p.circumference/1000, distance=ratio*wheel, v=distance*cadence/60
+  const speed=v*3.6, rpm=cadence*ratio
+  const eta=p.efficiency/100, torque=p.torque*eta/ratio
+  const angle=Math.atan(grade/100)
+  const resistance=p.mass*9.81*(Math.sin(angle)+0.008*Math.cos(angle))+.5*1.225*.5*v*v
+  const needed=resistance*wheel/(2*Math.PI)
+  const force=needed*ratio/(eta*p.crank/1000)
+  return {front,rear,ratio,distance,speed,rpm,torque,force,needed,watts:resistance*v/eta}
+}
+function calculate(p,state){
+  const result=model(p,state)
+  result.effort=result.force/model(p,initial).force
+  return result
+}
+
+return {example,initial,validate,calculate};})();
+const {mix,mod,fit,line,circle,path,gradient,chainPath,Drive,comparison}=(()=>{
+// Circular pitch lines, in view coordinates. Signed radii let the chain
+// traverse the back of the guide pulley as well as the three outer arcs.
+const TAU=2*Math.PI, {sin,cos,PI}=Math
+const mix=(a,b,t)=>a+(b-a)*t
+const mod=(a,m)=>((a%m)+m)%m
+function fit(canvas,maxDpr=2.5){
+  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(maxDpr,window.devicePixelRatio||1)
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
+  }
+  const c=canvas.getContext('2d')
+  c.setTransform(dpr,0,0,dpr,0,0)
+  c.clearRect(0,0,w,h)
+  return {c,w,h,dpr}
+}
+function line(c,x,y,a,b,width,style){
+  c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.lineWidth=width;c.strokeStyle=style;c.stroke()
+}
+function circle(c,x,y,r,fill,stroke,width=1){
+  if(r<=0)return
+  c.beginPath();c.arc(x,y,r,0,TAU)
+  if(fill){c.fillStyle=fill;c.fill()}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}
+}
+function path(c,d,fill,stroke,width=1){
+  const p=new Path2D(d)
+  if(fill){c.fillStyle=fill;c.fill(p)}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke(p)}
+}
+function gradient(c,x,y,xx,yy,...colors){
+  const g=c.createLinearGradient(x,y,xx,yy)
+  colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));return g
+}
+const steel=['#eef2f4','#7c8896','#c0cbd6','#65707f','#d7dfe5','#74808c','#e4eaf1']
+const black=['#505a65','#202632','#3c4652','#141922','#303945','#131923','#3c4551']
+const orange=['#ff8c32','#f7580b','#ffaf48','#ff640d','#e04506','#ff8737','#ffb154']
+const metal=(c,r,colors=steel)=>gradient(c,-r*.68,-r,r*.6,r,...colors)
+function poly(c,x,y,n,r,phase=0){
+  const p=new Path2D()
+  for(let i=0;i<n;i++){
+    const a=phase+i*TAU/n;p.lineTo(x+r*cos(a),y+r*sin(a))
+  }
+  p.closePath();return p
+}
+function bolt(c,x,y,r,light=true){
+  c.save();c.translate(x,y)
+  circle(c,0,1,r+1,'#0d1219','#68717d',.7)
+  circle(c,0,0,r,metal(c,r,light?steel:black),'#06090e',1)
+  const p=poly(c,0,0,6,r*.57)
+  c.fillStyle='#0e141a';c.fill(p);c.strokeStyle='#ffffff88';c.lineWidth=.75;c.stroke(p)
+  c.restore()
+}
+function texture(size,fn,density=2.5){
+  const el=document.createElement('canvas')
+  el.width=el.height=Math.ceil(size*2*density)
+  const c=el.getContext('2d')
+  c.translate(el.width/2,el.height/2);c.scale(el.width/(2*size),el.height/(2*size))
+  fn(c)
+  return (ctx,x,y,a=0)=>{ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.drawImage(el,-size,-size,size*2,size*2);ctx.restore()}
+}
+function sprocket(c,n,r,pitch,cutout,active,light,kind){
+  const tooth=new Path2D(),step=TAU/n
+  const polar=(i,v)=>[(r+v*pitch)*cos(step*i),(r+v*pitch)*sin(step*i)]
+  for(let i=0;i<n;i++){
+    tooth.lineTo(...polar(i-.5,-.213))
+    tooth.quadraticCurveTo(...polar(i-.28,-.21),...polar(i-.215,.025))
+    tooth.lineTo(...polar(i-.135,.183))
+    tooth.quadraticCurveTo(...polar(i,.205),...polar(i+.135,.183))
+    tooth.lineTo(...polar(i+.215,.025))
+    tooth.quadraticCurveTo(...polar(i+.28,-.21),...polar(i+.5,-.213))
+  }
+  tooth.closePath()
+  const fill=metal(c,r,active?orange:light?steel:black)
+  let inside=Math.max(1,cutout)
+  tooth.moveTo(inside,0);tooth.arc(0,0,inside,0,TAU,true)
+  c.save()
+  c.translate(0,2.6);c.lineJoin='round'
+  c.lineWidth=2.2;c.strokeStyle='#05090f';c.stroke(tooth);c.fillStyle='#111824';c.fill(tooth,'evenodd')
+  c.translate(0,-2.6);c.fillStyle=fill;c.fill(tooth,'evenodd')
+  c.lineWidth=1.25;c.strokeStyle=active?'#ffc474':light?'#e6ecf4':'#9da9b7';c.stroke(tooth)
+  c.clip(tooth,'evenodd')
+  circle(c,0,0,r-pitch*.25,null,active?'#a93c0e':'#151d28',1)
+  circle(c,0,0,r-pitch*.31,null,active?'#ffc16a':'#dae7f46b',.75)
+  circle(c,0,0,inside+1.8,null,active?'#943007':'#141c25',1.5)
+  if(kind==='front' && r-inside>pitch*.7){
+    const N=Math.max(10,Math.floor(n/2))
+    for(let i=0;i<N;i++){
+      c.rotate(TAU/N)
+      const rad=(r-pitch*.23+inside)/2
+      c.beginPath();c.roundRect(rad-2.3,-5,4.6,10,2.3);c.fillStyle=active?'#873112':'#101721';c.fill()
+      c.lineWidth=.6;c.strokeStyle='#ffffff80';c.stroke()
+    }
+  }
+  if(kind==='rear'){
+    for(let i=0;i<n;i++){
+      c.rotate(step)
+      circle(c,r-pitch*.41,0,1.3,active?'#ac3b0a':'#10161d')
+    }
+  }
+  c.restore()
+}
+function spider(c,r){
+  c.save()
+  const s=r/70;c.scale(s,s)
+  circle(c,0,0,63,null,'#060b13',10)
+  circle(c,0,0,63,null,metal(c,64),7)
+  circle(c,0,0,60,null,'#131722',2)
+  for(let i=0;i<4;i++){
+    c.rotate(PI/2)
+    path(c,'M-20 3 Q-16 -24 -12 -59 Q-11 -70 0 -70 Q11 -70 12 -57 Q13 -32 22 -9 L18 12Z',gradient(c,-15,0,16,0,'#9ba6b0','#373e4c','#141922','#2a323e','#687483'),'#101620',2)
+    path(c,'M-8 -19 L-5 -46 Q0 -51 5 -46 L8 -19Z','#10151e','#687585',1)
+    bolt(c,0,-59,7.3)
+  }
+  circle(c,0,0,26,metal(c,27,black),'#06090c',2.3)
+  circle(c,0,0,22,'#131923','#515b68',1.7)
+  c.restore()
+}
+function gearTexture(counts,index,pitch,front){
+  const radii=counts.map(n=>n*pitch/TAU)
+  const max=Math.max(...radii)
+  return texture(max+19,c=>{
+    if(!front)circle(c,0,0,max-7,'#151c25')
+    for(let i=0;i<counts.length;i++){
+      const j=front?counts.length-i-1:i
+      const r=radii[j],next=(front?radii[j-1]:radii[j+1])||0
+      const hole=front?(next?Math.max(next+2,r-pitch*1.22):r*.78):Math.max(11,next-12)
+      c.save()
+      c.rotate((j-index)*.09)
+      if(front&&next){
+        for(let k=0;k<8;k++){
+          c.rotate(PI/4)
+          line(c,next-1,0,r-7,0,6,'#47505c')
+        }
+      }
+      sprocket(c,counts[j],r,pitch,hole,j===index,front?i===0:j%2===0,front?'front':'rear')
+      c.restore()
+    }
+    const min=Math.min(...radii)
+    if(front){spider(c,min*.91)}
+    else{
+      const k=Math.min(1,min/41)
+      c.scale(k,k)
+      circle(c,0,0,32,metal(c,35,black),'#0a1016',2)
+      circle(c,0,0,29,null,'#808c99',1)
+      for(let j=0;j<12;j++){c.rotate(PI/6);line(c,24,0,29,0,3.8,'#0a0e16')}
+      circle(c,0,0,22,metal(c,23),'#05080b',1.5)
+      circle(c,0,0,19,'#151925','#576571',1.4)
+      bolt(c,0,0,14)
+      circle(c,0,-33,3.2,'#ff7328','#ffd4a0')
+    }
+  })
+}
+function pulleyTexture(pitch){
+  return texture(43,c=>{
+    const r=10*pitch/TAU
+    circle(c,0,0,r-6,'#111722')
+    sprocket(c,10,r,pitch,r*.52,false,false,'pulley')
+    for(let i=0;i<5;i++){c.rotate(TAU/5);line(c,3,0,r*.75,0,6,'#56616b')}
+    bolt(c,0,0,9)
+  })
+}
+function armTexture(){
+  return texture(189,c=>{
+    c.lineJoin='round'
+    path(c,'M0 -22 Q31 -14 79 -14 L155 -14 Q173 -14 173 0 Q173 13 156 14 L72 14 Q25 16 0 22 A22 22 0 0 1 0 -22Z',gradient(c,0,-22,0,22,'#88939e','#47525e','#1a1f29','#14181e','#303740','#080c10'),'#040508',2.5)
+    path(c,'M14 -16 Q68 -10 157 -11 L149 -6 L30 -6Z','#adb9c03d')
+    path(c,'M19 16 Q61 9 148 11 L138 6 L30 6Z','#060b1088')
+    path(c,'M34 -6 L130 -6 L125 6 L29 6Z','#1d242e')
+    path(c,'M43 -5 L48 -5 L43 5 L38 5Z M51 -5 L55 -5 L50 5 L46 5Z','#f5681d')
+    c.fillStyle='#d2d9e0';c.font='italic bold 11px Arial';c.fillText('M985',61,4)
+    bolt(c,0,0,15);bolt(c,158,0,10)
+  })
+}
+function pedalTexture(){
+  return texture(54,c=>{
+    path(c,'M-42 -11 L-33 -10 L-30 -12 L32 -12 L35 -10 L42 -11 L40 11 L-41 11Z',gradient(c,0,-11,0,11,'#999faa','#262e39','#161b21','#0a0d13','#424d58'),'#070a0e',2.5)
+    for(let j=-35;j<38;j+=10){line(c,j,-10,j,-14,3,'#828a93');line(c,j,10,j,13,3,'#080d14')}
+    path(c,'M-37 -6 H-11 L-8 6 H-37Z M37 -6 H11 L8 6 H37Z','#05090f','#79848c',.7)
+    for(let x of [-26,26]){
+      line(c,x-8,0,x+8,0,6,'#ff791a')
+      line(c,x-8,-2,x+8,-2,1,'#ffdc74')
+    }
+    bolt(c,0,0,8,false)
+  })
+}
+function chainPath(wheels){
+  const tangents=wheels.map((a,i)=>{
+    const b=wheels[(i+1)%wheels.length],dx=b.x-a.x,dy=b.y-a.y
+    const angle=Math.atan2(dy,dx)+Math.asin((a.r-b.r)/Math.hypot(dx,dy))
+    const x=a.x+a.r*sin(angle),y=a.y-a.r*cos(angle)
+    const l=Math.sqrt(dx*dx+dy*dy-(a.r-b.r)**2)
+    return {angle,x,y,l}
+  })
+  const parts=[]
+  let length=0
+  for(let i=0;i<tangents.length;i++){
+    const a=tangents[i],b=tangents[(i+1)%tangents.length],w=wheels[(i+1)%wheels.length]
+    parts.push({...a,start:length})
+    length+=a.l
+    const arc=mod((b.angle-a.angle)*Math.sign(w.r),TAU)*Math.abs(w.r)
+    parts.push({...w,angle:a.angle,start:length,l:arc})
+    length+=arc
+  }
+  const at=L=>{
+    const s=mod(L,length)
+    const p=parts.find(p=>s<p.start+p.l)||parts[parts.length-1]
+    const d=s-p.start
+    if(p.r){
+      const angle=p.angle+d/p.r
+      return {x:p.x+p.r*sin(angle),y:p.y-p.r*cos(angle),angle}
+    }
+    return {x:p.x+cos(p.angle)*d,y:p.y+sin(p.angle)*d,angle:p.angle}
+  }
+  return {parts,length,at}
+}
+function chainLink(type){
+  return texture(17,c=>{
+    const outline='M-9.5 -5.8 Q0 -3 9.5 -5.8 A5.8 5.8 0 1 1 9.5 5.8 Q0 3 -9.5 5.8 A5.8 5.8 0 1 1 -9.5 -5.8Z'
+    path(c,outline,gradient(c,0,-5,0,5,...(type===2?orange:type===1?['#ecf0f6','#b5c0ca','#7a8593','#abb6c3']:['#b6bdc4','#626d79','#353e48','#808a96'])),'#121922',1.45)
+    path(c,'M-9 -4.7 Q0 -2.5 9 -4.7',null,'#ffffff9e',1)
+    for(let x of [-9.5,9.5]){
+      circle(c,x,0,3.45,'#28313c','#e1e7eb',.7)
+      circle(c,x,0,2.1,'#9ba7b1','#121922',.9)
+      line(c,x-1,-1,x+1,-1,.75,'#ffffff99')
+    }
+  },3)
+}
+let links
+function drawChain(c,route,pitch,shift){
+  links??=[chainLink(0),chainLink(1),chainLink(2)]
+  const n=Math.max(2,Math.round(route.length/pitch/2)*2),p=route.length/n
+  const start=mod(shift,n)
+  let a=route.at(start*p)
+  c.lineJoin='round';c.beginPath();c.moveTo(a.x,a.y)
+  const pairs=[]
+  for(let j=0;j<n;j++){
+    const b=route.at((start+j+1)*p)
+    c.lineTo(b.x,b.y);pairs.push([a,b]);a=b
+  }
+  c.closePath();c.lineWidth=11*p/19;c.strokeStyle='#090e15';c.stroke()
+  for(let k=0;k<2;k++){
+    for(let i=k;i<n;i+=2){
+      const [u,v]=pairs[i]
+      const dx=v.x-u.x,dy=v.y-u.y
+      c.save();c.transform(dx/19,dy/19,-dy/19,dx/19,(u.x+v.x)/2,(u.y+v.y)/2)
+      links[(i===1||i===3||i===((n/2)|1))?2:k](c,0,0)
+      c.restore()
+    }
+  }
+}
+function frame(c,rear,front,theta){
+  const {x,y}=rear
+  const r=383
+  c.save()
+  c.globalAlpha=.37
+  circle(c,x,y,r,null,'#060a11',34)
+  circle(c,x,y,r+14,null,'#738194',1.4)
+  circle(c,x,y,r-17,null,'#526071',2)
+  circle(c,x,y,r-21,null,'#8895a0',1.3)
+  circle(c,x,y,r-25,null,'#576574',4)
+  c.globalAlpha=.23
+  for(let j=0;j<32;j++){
+    const a=theta+j*PI/16,b=a+(j%2?.95:-.95)
+    line(c,x+cos(b)*46,y+sin(b)*46,x+cos(a)*(r-25),y+sin(a)*(r-25),1.4,'#b7c5d5')
+    line(c,x+cos(a)*(r-38),y+sin(a)*(r-38),x+cos(a)*(r-25),y+sin(a)*(r-25),3.3,'#8999ac')
+  }
+  c.globalAlpha=.42
+  function tube(x,y,X,Y,w){
+    const a=Math.atan2(Y-y,X-x),i=sin(a)*w*.5,j=-cos(a)*w*.5
+    line(c,x,y,X,Y,w+3,'#0a0e13')
+    line(c,x,y,X,Y,w,gradient(c,x-i,y-j,x+i,y+j,'#111720','#202934','#47505d','#242c37','#3f4855'))
+  }
+  tube(x,y,630,-227,23)
+  tube(front.x,front.y,503,-224,41)
+  tube(front.x,front.y,1050,-119,53)
+  tube(x,y,front.x,front.y,31)
+  c.restore()
+}
+function arrow(c,x,y,angle,scale=1){
+  c.save();c.translate(x,y);c.rotate(angle);c.scale(scale,scale)
+  path(c,'M-13 -7 L0 0 L-13 7 L-10 0Z','#ff7a2d')
+  c.restore()
+}
+function rotation(c,hub,r,start,end){
+  c.beginPath();c.arc(hub.x,hub.y,r,start,end);c.lineWidth=2.5;c.strokeStyle='#ff8534';c.stroke()
+  arrow(c,hub.x+r*cos(end),hub.y+r*sin(end),end+PI/2,1.04)
+}
+function leader(c,points){
+  c.beginPath()
+  for(let [x,y] of points)c.lineTo(x,y)
+  c.strokeStyle='#c0cbd5b0';c.lineWidth=1.45;c.stroke()
+  const [x,y]=points[0];circle(c,x,y,4.6,'#ff7527','#fff',1.6)
+}
+function flow(c,part,side){
+  const a=part.angle, d=part.l*(side===1?.49:.53)
+  const x=part.x+d*cos(a)+side*19*sin(a),y=part.y+d*sin(a)-side*19*cos(a)
+  c.save();c.translate(x,y);c.rotate(a)
+  line(c,-29,0,23,0,2.2,'#ff8437');arrow(c,29,0,0,.96)
+  c.restore()
+}
+class Drive{
+  constructor(canvas){
+    this.canvas=canvas
+    this.back=canvas.parentElement.querySelector('.back')
+    this.fore=canvas.parentElement.querySelector('.fore')
+    this.arm=armTexture();this.pedal=pedalTexture();this.key=''
+  }
+  draw(p,state,phase){
+    const {c,w,h}=fit(this.canvas)
+    if(!w||!h)return
+    const compact=w<580, k=Math.min(w/900,(h-(compact?36:0))/460)
+    const ox=(w-900*k)/2,oy=(h-460*k)/2+(compact?4:0)
+    c.save();c.translate(ox,oy);c.scale(k,k)
+    const fi=state.left-1,ri=state.right-1
+    const pitch=Math.min(18.8,TAU*127/p.front[2],TAU*86/p.rear[0])
+    const key=[...p.front,...p.rear,fi,ri].join(',')
+    if(this.key!==key){
+      this.key=key
+      this.front=gearTexture(p.front,fi,pitch,true)
+      this.rear=gearTexture(p.rear,ri,pitch,false)
+      this.pulley=pulleyTexture(pitch)
+    }
+    const R=p.rear[0]*pitch/TAU,F=p.front[2]*pitch/TAU
+    const a={x:199,y:190,r:phase.rearT*pitch/TAU}
+    const b={x:647,y:226,r:phase.frontT*pitch/TAU}
+    const pr=pitch*10/TAU
+    const guide={x:a.x+17,y:a.y+Math.max(a.r+pr+13,R+pr+3),r:-pr}
+    const lean=(phase.frontT+phase.rearT-p.front[0]-p.rear[6])/(p.front[2]+p.rear[0]-p.front[0]-p.rear[6])
+    const ang=.57-lean*1.54
+    const bottom={x:guide.x-84*sin(ang),y:guide.y+84*cos(ang),r:pr}
+    const route=chainPath([a,b,bottom,guide])
+    const fAngle=phase.front*TAU, rAngle=phase.rear*TAU
+    frame(c,a,b,rAngle)
+    c.save()
+    c.shadowColor='#04070bd6';c.shadowBlur=15*k;c.shadowOffsetY=8*k
+    for(let [u,r] of [[a,R],[b,F]])circle(c,u.x,u.y,r-6,'#111722')
+    c.restore()
+    line(c,a.x,a.y,guide.x,guide.y,21,'#0e131a')
+    line(c,a.x,a.y,guide.x,guide.y,14,'#555f69')
+    line(c,bottom.x,bottom.y,guide.x,guide.y,19,'#0c1016')
+    this.pulley(c,guide.x,guide.y,-phase.chain*TAU/10)
+    this.pulley(c,bottom.x,bottom.y,phase.chain*TAU/10)
+    this.rear(c,a.x,a.y,rAngle)
+    this.front(c,b.x,b.y,fAngle)
+    // Keep the selected pitch circle legible between neighbouring sprockets.
+    circle(c,a.x,a.y,a.r-6.6,null,'#ff7322',3.4)
+    circle(c,a.x,a.y,a.r-8.6,null,'#ffe2a4',.9)
+    drawChain(c,route,pitch,phase.chain)
+    c.save()
+    c.translate(guide.x,guide.y);c.rotate(ang);c.scale(1,84/93)
+    path(c,'M-9 -4 Q-22 37 -11 94 Q0 109 11 94 L11 3 Q3 -14 -9 -4Z',gradient(c,-18,0,14,0,...black),'#080e17',2)
+    path(c,'M-6 17 Q-10 38 -5 75 L0 75 L3 17Z','#101722','#727c87',1)
+    bolt(c,0,0,7.7);bolt(c,0,93,7.7)
+    c.restore()
+    c.save();c.translate(a.x,a.y)
+    path(c,'M-15 2 Q-10 38 -19 76 L-13 104 L21 117 L35 97 L15 68 L16 -1 Q0 -24 -15 2Z',gradient(c,-15,0,29,0,...black),'#0c1018',2)
+    path(c,'M-8 22 L8 26 L9 59 L-10 68Z','#111722','#697481',1.2)
+    path(c,'M-16 74 L14 66 L25 84 L-10 91Z','#303944','#828a96',1)
+    line(c,-7,78,12,74,3,'#ff7222')
+    bolt(c,0,0,13);bolt(c,2,97,7,false);c.restore()
+    const crank=fAngle-.63
+    this.arm(c,b.x,b.y,crank)
+    this.pedal(c,b.x+158*cos(crank),b.y+158*sin(crank))
+    flow(c,route.parts[0],1);flow(c,route.parts[2],1)
+    rotation(c,a,R+22,2.89,4.04)
+    rotation(c,b,F+24,-.55,.42)
+    const endx=compact?24:39, yRear=compact?95:101, yFront=compact?385:375
+    leader(c,[[a.x-.53*a.r,a.y-.85*a.r],[114,yRear],[endx,yRear]])
+    leader(c,[[b.x+.64*b.r,b.y+.768*b.r],[785,yFront],[compact?879:859,yFront]])
+    const locate=(el,x,y)=>{
+      el.style.left=(ox+x*k)+'px';el.style.top=(oy+y*k)+'px'
+    }
+    locate(this.back,endx,yRear-6/k)
+    locate(this.fore,compact?879:859,yFront+(compact?4:7)/k)
+    c.restore()
+  }
+}
+function comparison(canvas,p,t){
+  const {w,c}=fit(canvas)
+  if(w<1)return
+  c.save();c.scale(w/620,w/620)
+  line(c,310,16,310,234,1,'#ffffff34')
+  for(let j=0;j<2;j++){
+    c.save();c.translate(j*310,0)
+    const ratio=p.front[1]/p.rear[j*6],revs=t*ratio
+    const pitch=TAU*48/Math.max(p.front[1],p.rear[0])
+    const a={x:81,y:110,r:p.rear[j*6]*pitch/TAU},b={x:228,y:110,r:p.front[1]*pitch/TAU}
+    const route=chainPath([a,b])
+    c.textAlign='center';c.fillStyle='#fff';c.font='bold 22px Arial,sans-serif'
+    c.fillText('左 2  ·  右 '+(1+j*6),155,32)
+    circle(c,81,110,55,null,'#526070',4)
+    c.save();c.translate(a.x,a.y);c.rotate(revs*TAU)
+    for(let i=0;i<12;i++){c.rotate(PI/6);line(c,0,0,55,0,1,'#7990a6')}
+    circle(c,0,-55,6,'#fff','#ff721c',3)
+    c.restore()
+    for(const [u,n,rot] of [[a,p.rear[j*6],revs],[b,p.front[1],t]]){
+      c.save();c.translate(u.x,u.y);c.rotate(rot*TAU)
+      circle(c,0,0,u.r-1,'#161d26')
+      sprocket(c,n,u.r,pitch,u.r*.66,u===a,true,'demo')
+      if(u===b)line(c,0,0,0,-u.r,4,'#e7edf5')
+      circle(c,0,0,4,'white');c.restore()
+    }
+    c.lineWidth=4;c.strokeStyle='#ced5de';c.beginPath()
+    for(let i=0;i<257;i++){const pt=route.at(i*route.length/256);c.lineTo(pt.x,pt.y)}
+    c.stroke()
+    for(let i=0;i<route.length;i+=pitch){
+      const pt=route.at(i+t*p.front[1]*pitch)
+      circle(c,pt.x,pt.y,2.35,i===0?'orange':'#4b535f')
+    }
+    const tangent=route.parts[0]
+    line(c,a.x,a.y,tangent.x,tangent.y,4,'#ff8939')
+    circle(c,a.x,a.y,4,'white')
+    c.save();c.translate(tangent.x,tangent.y);c.rotate(tangent.angle)
+    line(c,0,-9,56,-9,3.2,'#ff8135')
+    arrow(c,60,-9,0,1);c.restore()
+    c.font='bold 23px Arial,sans-serif';c.fillStyle='#ffc193'
+    c.fillText('后轮 '+revs.toFixed(2)+' 圈',155,196)
+    line(c,28,222,282,222,7,'#444f5e')
+    line(c,28,222,28+254*revs*p.rear[6]/p.front[1],222,7,'#ff7431')
+    c.restore()
+  }
+  c.restore()
+}
+
+return {mix,mod,fit,line,circle,path,gradient,chainPath,Drive,comparison};})();
+const {icon,initIcons,gearSymbol}=(()=>{
+const gear='<circle cx="12" cy="12" r="3.5"/><path d="M10 2h4l.6 2.3 2.2.9 2.1-1.1 2.7 3-1.2 1.8.9 2.1 1.7.3v3l-2.2.5-.9 1.9 1.1 1.9-2.8 2.7-2-1.1-2 .8-.6 2H10l-.6-2-2.1-.8-1.9 1.1-2.7-2.8 1.1-2-.9-2-1.9-.5v-3.1l2.1-.6.9-2L3 6.4l2.8-2.6 2 1.2 1.9-.8Z"/>'
+const icons={
+  book:'<path d="M12 6c-3-2-6-2.5-10-1v15q5-2.4 10 0 5-2.4 10 0V5q-5-2-10 1v14"/>',
+  gear,
+  sliders:'<path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h3m4 0h11"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>',
+  pause:'<path d="M6 4h3v16H6zM15 4h3v16h-3z" stroke-width="1" fill="currentColor"/>',
+  play:'<path fill="currentColor" d="m6 4 14 8-14 8Z"/>',
+  reset:'<path d="M3 4v6h6M3 10a9 9 0 1 1 2.5 8.4"/>',
+  rotate:'<path d="M20 5v5h-5M4 19v-5h5M4 9a8.5 8.5 0 0 1 16 1M4 14a8.5 8.5 0 0 0 16 1"/>',
+  lap:'<path d="M12 3a9 9 0 1 1-9 9m0-4 .7-1.5M7 4l1-.5M10 10l2-1.4V16"/>',
+  expand:'<path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>',
+  shrink:'<path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/>',
+  cog:'<circle cx="8.5" cy="8.5" r="6"/><circle cx="8.5" cy="8.5" r="1.7"/><circle cx="17" cy="17" r="4.5"/><path d="M17 17h.1M7.5 14.5l7.6 6.4M13 4.4l7.4 9.5"/>',
+  speed:'<path d="M3.5 19a10 10 0 1 1 17 0zM12 15l5-6M5.8 13l-1-.3M8.2 8.7l-.5-.8M12 7V6"/><circle cx="12" cy="15" r="1.2"/>',
+  torque:'<path d="M5.5 18a9 9 0 1 1 12.8 0M2 18h4v-4M12 12l8 8"/><circle cx="12" cy="12" r="3"/><circle cx="20" cy="20" r="1.5"/>',
+  bolt:'<path d="M13 2 4 14h7l-1 8 10-13h-7Z"/>',
+  cadence:'<circle cx="12" cy="12" r="8"/><path d="m16 4 2-2M8 20l-2 2M12 12l4-4m-2 0h4"/><circle cx="12" cy="12" r="1.5"/>',
+  mountain:'<path d="m1.5 20 9-16L16 14l3-5 4 11ZM7 10l2.7 1.8L12 10l2 1"/>',
+  road:'<path d="M8 3 2.5 21M16 3l5.5 18M12 3v3m0 4v4m0 4v3"/>',
+  wind:'<path d="M3 8h11a3 3 0 1 0-3-3M2 12h17a2.7 2.7 0 1 0-2.5-3.5M5 16h10a3 3 0 1 1-3 3"/>',
+  compare:'<rect x="3" y="5" width="6" height="14" rx="1.5"/><rect x="15" y="5" width="6" height="14" rx="1.5"/><path d="M12 2v20" stroke-dasharray="2 3"/>',
+  edit:'<path d="m4 16 12-12q2-2 4 0t0 4L8 20l-5 1zM14 6l4 4M13 20h8"/>',
+  info:'<circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9v.5"/>',
+  close:'<path d="m5 5 14 14M5 19 19 5"/>'
+}
+function icon(name){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>'}
+function initIcons(){document.querySelectorAll('i[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon))}
+function gearSymbol(s){
+  const points=[]
+  for(let i=0;i<40;i++){
+    const r=(i%4===0 || i%4===1)?11.6:9.5,a=i*Math.PI/20
+    points.push((12+r*Math.cos(a)).toFixed(2)+','+(12+r*Math.sin(a)).toFixed(2))
+  }
+  return '<svg viewBox="0 0 24 24" class="ringicon" style="--size:'+s+'px" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M'+points.join('L')+'Z M12 4.5a7.5 7.5 0 1 0 .01 0ZM12 9a3 3 0 1 0 .01 0Z"/><path d="M6 6L18 18M6 18L18 6" stroke="currentColor" stroke-width="1.7"/></svg>'
+}
+
+return {icon,initIcons,gearSymbol};})();
+const {scene}=(()=>{
+const {PI,sin,cos}=Math,TAU=2*PI
+function cyclist(c,theta,wheel){
+  c.save()
+  c.lineCap='round';c.lineJoin='round'
+  const dark='#192535',tire='#182333',skin='#efa47c',orange='#f55e16'
+  for(let x of [-40,41]){
+    for(let j=0;j<12;j++){
+      const a=j*PI/6+wheel
+      line(c,x,-25,x+23*cos(a),-25+23*sin(a),.68,'#485e787d')
+    }
+    circle(c,x,-25,23,null,tire,3.7)
+    circle(c,x,-25,20.9,null,'#6c7e8d',.85)
+    circle(c,x,-25,2.7,dark)
+    c.save();c.translate(x,-25);c.rotate(wheel);line(c,2,-21,7,-20,1.8,'#ff9b53');c.restore()
+  }
+  function leg(a,near){
+    const px=-3+14*cos(a),py=-21+14*sin(a)
+    const hx=-15,hy=-68
+    const d=Math.hypot(px-hx,py-hy),l=Math.sqrt(Math.max(0,32**2-d*d/4))
+    const kx=(hx+px)/2+(py-hy)*l/d,ky=(hy+py)/2-(px-hx)*l/d
+    const tone=near?skin:'#ae6340'
+    line(c,hx,hy,kx,ky,9,tone)
+    line(c,hx,hy,hx*.24+kx*.76,hy*.24+ky*.76,12,near?'#1f2c3f':'#0f1722')
+    line(c,kx,ky,px-3,py-6,7,tone)
+    line(c,kx*.37+(px-3)*.63,ky*.37+(py-6)*.63,px-3,py-5,7,'#f6f8f9')
+    line(c,px-4,py-3,px+6,py-1,5,dark)
+    line(c,-3,-21,px,py,2.9,'#242d39')
+    line(c,px-5,py,px+6,py,1.9,'#151e2c')
+  }
+  leg(theta+PI,false)
+  path(c,'M-40 -25 L-14 -53 L-3 -21 Z M-3 -21 L28 -57 L-14 -53 L-3 -21Z',null,dark,3.7)
+  line(c,-10,-52,27,-56,2.7,orange)
+  line(c,0,-24,25,-52,3.7,orange)
+  path(c,'M41 -25 L30 -52 L25 -62 L34 -65 M-14 -53 L-18 -65 M-25 -65 L-10 -65',null,dark,3.3)
+  line(c,-40,-21,-3,-16,1.3,dark)
+  circle(c,-3,-21,6,dark,'#4c5864',1.1)
+  circle(c,-3,-21,3,'#c5d2dc')
+  line(c,9,-91,18,-74,6,'#bf6548')
+  line(c,18,-74,33,-65,5,'#c57550')
+  leg(theta,true)
+  path(c,'M-25 -70 Q-19 -83 -4 -93 Q5 -101 13 -91 L15 -83 L-4 -67 L-12 -64Z',orange)
+  path(c,'M-22 -73 Q-10 -72 5 -83 L-6 -66 L-11 -65Z','#c74315')
+  path(c,'M-24 -68 Q-30 -56 -15 -56 L-1 -61 L-9 -68Z',dark)
+  line(c,8,-91,15,-99,8,skin)
+  path(c,'M10 -104 Q18 -113 24 -104 L27 -97 L24 -96 L23 -92 L16 -93Z',skin)
+  path(c,'M7 -100 L4 -107 Q15 -121 28 -108 L28 -104 L21 -104 L15 -100 L11 -96Z',dark)
+  path(c,'M6 -105 Q15 -118 26 -107 L17 -108 L10 -103Z','#fafcff')
+  line(c,21,-101,26,-102,2.7,'#1d2c43')
+  path(c,'M5 -96 Q12 -98 16 -90 L20 -83 L10 -78 L2 -88Z','#ff7024')
+  line(c,15,-81,18,-72,6.8,skin)
+  line(c,18,-72,34,-65,5.5,skin)
+  line(c,31,-66,35,-64,5,dark)
+  line(c,10,-79,19,-84,2.8,dark)
+  c.restore()
+}
+function pine(c,x,y,h,color){
+  c.save();c.translate(x,y);c.scale(h/40,h/40)
+  path(c,'M0 -42 L-6 -25 L-3 -25 L-9 -14 L-5 -15 L-12 0 H12 L5 -15 L9 -14 L3 -25 L6 -25Z',color)
+  c.restore()
+}
+function scene(canvas,phase,state,p){
+  const {c,w,h}=fit(canvas)
+  if(!w||!h)return
+  c.save()
+  c.fillStyle=gradient(c,0,0,0,h,'#e0ebf5','#f5f8fa','#f5f8fa')
+  c.fillRect(0,0,w,h)
+  c.translate(w*.47,h*.83)
+  const z=Math.min(h/166,w/335)
+  c.scale(z,z)
+  const slope=Math.atan(state.grade/100)
+  circle(c,99,-88,24,'#fff3df')
+  for(let [x,y,s] of [[-130,-97,1],[57,-114,.65],[150,-68,.8]]){
+    c.save();c.translate(x,y);c.scale(s,s)
+    path(c,'M-40 0 Q-32 -6 -20 -5 Q-13 -19 1 -10 Q15 -11 20 -6 Q28 -6 40 0Z','#ffffffbb')
+    c.restore()
+  }
+  const rise=state.grade*2
+  c.save();c.translate(0,-rise*.7)
+  path(c,'M-600 30 V-41 L-275 -70 L-223 -57 L-158 -93 L-143 -86 L-122 -92 L-83 -62 L-46 -63 L-17 -47 L36 -72 L64 -60 L90 -69 L145 -95 L176 -81 L205 -85 L264 -52 L332 -80 L600 -33 V80 Z','#c6d5e4')
+  path(c,'M-224 -57 L-158 -93 L-143 -86 L-122 -92 L-83 -62 L-119 -80 L-125 -77 L-141 -80 L-156 -85 L-162 -79 L-174 -79Z M87 -67 L145 -95 L176 -81 L153 -84 L145 -87 L130 -77 L125 -80Z','#eef4f8')
+  path(c,'M-500 -50 L-228 -70 Q-199 -64 -183 -66 L-146 -47 L-122 -53 L-64 -32 L-26 -43 L33 -32 L55 -48 L72 -43 L126 -63 L147 -59 L217 -76 L350 -63 L520 -72 V80 H-500Z','#a6bbd1')
+  for(let j=-54;j<56;j++){
+    const h1=14+11*Math.sin(j*111)
+    pine(c,j*8,-21+7*sin(j*.24),h1,'#8fa8c2')
+  }
+  c.restore()
+  path(c,'M-500 -26 L-250 -35 Q-116 -12 -83 -19 Q-4 -9 35 -19 L262 -46 L540 -28 V90 H-500Z','#839db6')
+  for(let j of [-240,-212,-191,-174,-155,-136,-118,-91,93,126,151,169,200,229,312]){
+    pine(c,j,15-j*state.grade*.01,48+27*sin(j*31),'#657f9a')
+  }
+  c.rotate(-slope)
+  c.fillStyle='#c2cfda';c.fillRect(-700,0,1400,330)
+  line(c,-700,1,700,1,4,'#61768d')
+  for(let j=0;j<23;j++){
+    const x=mod(j*61-phase.meters*47,1403)-700
+    line(c,x,13,x+28,13,2.6,'#ffffffcf')
+    line(c,x+12,26,x+24,26,1,'#869db2')
+  }
+  for(let j=0;j<3;j++){
+    const x=-73-20*mod(phase.front*2+.37*j,1)
+    line(c,x,-37-j*9,x-15-j%2*13,-37-j*9,1.7,'#fafbffe6')
+  }
+  cyclist(c,phase.front*TAU-.63,phase.meters*1000/p.circumference*TAU)
+  c.restore()
+}
+
+return {scene};})();
+;(()=>{
+
+const $=id=>document.getElementById(id)
+const all=sel=>[...document.querySelectorAll(sel)]
+const txt=(id,value)=>$(id).textContent=value
+const f=(x,d=2)=>x.toFixed(d)
+const key='m985-spec-v1'
+let params=example
+try {
+  const found=JSON.parse(localStorage.getItem(key))
+  if(found && !validate(found))params=found
+}catch{}
+const state={...initial}
+const presets={flat:initial,hill:{left:2,right:1,cadence:65,grade:8},fast:{left:2,right:7,cadence:90,grade:0}}
+const drive=new Drive($('drive'))
+const dialog=$('dialog')
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+let playing=!reduced,rate=.5,lap=null,dirty=true,changing=false,metrics,demo=null,previous=0
+let phase={front:0,rear:0,chain:0,meters:0,frontT:params.front[1],rearT:params.rear[3]}
+initIcons()
+
+function gearButtons(){
+  for(const type of ['front','rear']){
+    const left=type==='front',hand=left?'左手':'右手'
+    $(type).innerHTML=params[type].map((t,i)=>`<button aria-label="${hand} ${i+1} 挡，${t} 齿" aria-pressed="false" data-gear="${i+1}">${left?gearSymbol(17+i*4):''}<b>${i+1}</b><small>${t}T</small></button>`).join('')
+  }
+}
+for(const id of ['front','rear']){
+  $(id).onclick=e=>{
+    const btn=e.target.closest('[data-gear]')
+    if(btn)set({[id==='front'?'left':'right']:+btn.dataset.gear})
+  }
+}
+function playbackUI(){
+  $('play').innerHTML=icon(playing?'pause':'play')
+  $('play').setAttribute('aria-label',playing?'暂停动画':'播放动画')
+  $('rate').textContent=rate+'×'
+  $('rate').setAttribute('aria-label','动画速度 '+rate+' 倍，点击切换')
+  $('single').disabled=!!lap
+  $('rate').disabled=!!lap
+}
+function summary(){
+  $('turns').innerHTML=`踩 ${lap?f(lap.progress):'1'} 圈<em>·</em>后轮 <b>${f(metrics.ratio*(lap?lap.progress:1))}</b> 圈<em>·</em>前进 <b>${f(metrics.distance*(lap?lap.progress:1))}</b> m`
+}
+function set(change){
+  const wasLap=lap!==null
+  if(wasLap){lap=null;playing=false}
+  Object.assign(state,change)
+  metrics=calculate(params,state)
+  const m=metrics
+  changing=phase.frontT!==m.front||phase.rearT!==m.rear
+  dirty=true
+  for(const id of ['front','rear']){
+    const n=id==='front'?state.left:state.right
+    Array.from($(id).children).forEach(el=>el.setAttribute('aria-pressed',+el.dataset.gear===n))
+  }
+  for(const hand of ['left','right'])txt(hand,state[hand])
+  for(const id of ['cadence','grade']){
+    const e=$(id)
+    e.value=state[id]
+    e.style.setProperty('--fill',(e.value-e.min)*100/(e.max-e.min)+'%')
+    txt(id+'Val',state[id])
+    e.setAttribute('aria-valuetext',state[id]+(id==='grade'?'%':' 转每分钟'))
+  }
+  txt('backTeeth',m.rear+'T');txt('frontTeeth',m.front+'T')
+  txt('frontTitle',['小盘','中盘','大盘'][state.left-1]+' · '+m.front+' 齿')
+  txt('rearTitle',m.rear+' 齿')
+  for(const name of ['speed','torque','ratio','effort']) txt(name,f(m[name],['speed','torque'].includes(name)?1:2))
+  txt('paramText',(JSON.stringify(params)===JSON.stringify(example)?'示例参数':'自定义参数')+' · 轮周长 '+params.circumference+' mm · 人车 '+params.mass+' kg')
+  for(const btn of all('[data-preset]')){
+    const preset=presets[btn.dataset.preset]
+    btn.setAttribute('aria-pressed',Object.keys(preset).every(k=>state[k]===preset[k]))
+  }
+  $('hint').innerHTML=advice()
+  playbackUI();summary()
+}
+function advice(){
+  const {left,right,grade,cadence}=state,m=metrics
+  const low=calculate(params,{...state,right:1})
+  const high=calculate(params,{...state,right:7})
+  const vs=calculate(params,{...state,right:right===1?7:1})
+  const boost=f(high.ratio/low.ratio)
+  const fixed=`左手固定 ${left} 挡`
+  if(grade>0){
+    if(right>1){
+      const diff=Math.round(100*(1-low.force/m.force))
+      return `<b>上坡觉得重？用拇指降挡。</b> ${fixed}，右手降到 1 挡，链条换到 ${low.rear} 齿的大飞轮。保持 ${cadence} rpm，踩踏力度能减约 ${diff}%。`
+    }
+    return `<b>大飞轮让上坡更省力。</b> 链条拉力相同，后飞轮越大，力臂越长。右 1 挡的后轮扭矩是右 7 挡的 ${boost} 倍。${left>1?'还觉得重，可以把左手也降一挡。':'现在是最轻的挡位。'}`
+  }
+  if(right>=6)return `<b>小飞轮让平路提速。</b> ${fixed}，换到右 ${right} 挡，同样踩一圈能多走 ${f(m.distance-vs.distance)} 米。代价是力臂变短，同样用力，后轮扭矩少了 ${Math.round((1-m.torque/vs.torque)*100)}%。`
+  if(right<=2)return `<b>低挡起步，轻松蹬起来。</b> 每踩一圈前进 ${f(m.distance)} 米。等脚下转快了，再用食指升挡，相同踏频下就能骑得更快。`
+  if(left===3)return `<b>大牙盘让链条走得更远。</b> 踩一圈拉过 ${m.front} 节链条。同样的脚力分到更长的距离上，链条拉力更小，爬坡就更费劲。`
+  return `<b>${fixed}，右手微调。</b> 平路骑顺了，用食指升挡，踩一圈走得更远。遇到上坡，用拇指降挡，换到更大的后飞轮会更省力。`
+}
+for(const id of ['cadence','grade'])$(id).oninput=e=>set({[id]:+e.target.value})
+for(const btn of all('[data-preset]'))btn.onclick=()=>set(presets[btn.dataset.preset])
+$('reset').onclick=()=>{
+  lap=null;playing=!reduced;rate=.5
+  phase={front:0,rear:0,chain:0,meters:0,frontT:params.front[1],rearT:params.rear[3]}
+  set(initial)
+}
+$('rate').onclick=()=>{rate=rate===.5?1:rate===1?.25:.5;playbackUI()}
+$('play').onclick=()=>{playing=!playing;playbackUI();dirty=true}
+$('single').onclick=()=>{
+  lap={progress:0};playing=true
+  phase.frontT=metrics.front;phase.rearT=metrics.rear
+  changing=false;dirty=true;playbackUI();summary()
+}
+function zoom(){
+  const on=document.body.classList.toggle('zoom')
+  $('expand').innerHTML=icon(on?'shrink':'expand')
+  $('expand').setAttribute('aria-label',on?'退出放大':'放大传动动画')
+  for(const el of document.querySelectorAll('header,.stats,.controls,.scene,footer'))el.inert=on
+  dirty=true
+}
+$('expand').onclick=zoom
+document.addEventListener('keydown',e=>{
+  if(dialog.open)return
+  if(e.key==='Escape'&&document.body.classList.contains('zoom'))zoom()
+  if(e.target.closest('input,button,a'))return
+  if(e.code==='Space'){e.preventDefault();$('play').click()}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();set({right:Math.min(7,Math.max(1,state.right+(e.key==='ArrowLeft'?-1:1)))})}
+})
+new ResizeObserver(()=>{dirty=true}).observe($('stage'))
+window.addEventListener('resize',()=>{dirty=true;if(demo)comparison($('twin'),params,demo.progress)})
+document.addEventListener('visibilitychange',()=>{previous=0})
+function tick(now){
+  const dt=previous?Math.min(.2,(now-previous)/1000):0
+  previous=now
+  if(dialog.open){
+    if(demo && demo.running){
+      demo.progress=Math.min(1,demo.progress+dt/4)
+      comparison($('twin'),params,demo.progress)
+      txt('demoLabel','脚踏 '+f(demo.progress)+' 圈')
+      if(demo.progress>=1){demo.running=false;txt('replay','再踩一圈')}
+    }
+  }else if(playing||dirty||changing){
+    if(changing){
+      const t=reduced?1:1-Math.exp(-dt*18)
+      phase.frontT=mix(phase.frontT,metrics.front,t)
+      phase.rearT=mix(phase.rearT,metrics.rear,t)
+      if(Math.abs(phase.frontT-metrics.front)+Math.abs(phase.rearT-metrics.rear)<.04){
+        phase.frontT=metrics.front;phase.rearT=metrics.rear;changing=false
+      }
+    }
+    if(playing){
+      const delta=lap?Math.min(1-lap.progress,dt/4):dt*state.cadence*rate/60
+      phase.front+=delta;phase.chain+=delta*phase.frontT
+      phase.rear+=delta*phase.frontT/phase.rearT
+      phase.meters+=delta*phase.frontT/phase.rearT*params.circumference/1000
+      if(lap){
+        lap.progress+=delta;summary()
+        if(lap.progress>=1){lap=null;playing=false;playbackUI()}
+      }
+    }
+    drive.draw(params,state,phase)
+    if(!document.body.classList.contains('zoom'))scene($('ride'),phase,state,params)
+    dirty=false
+  }
+  requestAnimationFrame(tick)
+}
+gearButtons();set({});requestAnimationFrame(tick)
+function open(title,html){
+  txt('title',title);$('body').innerHTML=html
+  if(!dialog.open)dialog.showModal()
+  dialog.scrollTop=0
+}
+$('close').onclick=()=>dialog.close()
+dialog.onclose=()=>{demo=null;dirty=true;previous=0}
+dialog.onclick=e=>{
+  if(e.target!==dialog)return
+  const box=dialog.getBoundingClientRect()
+  if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)dialog.close()
+}
+function compare(){
+  const a=calculate(params,{...state,left:2,right:1}),b=calculate(params,{...state,left:2,right:7})
+  const times=f(b.ratio/a.ratio)
+  function box(x,i){
+    return `<div><b>右 ${i} 挡 · ${x.rear} 齿</b><p>一圈走 <strong>${f(x.distance)} m</strong></p><p>车速 ${f(x.speed,1)} km/h</p><p>后轮扭矩 ${f(x.torque,1)} N·m</p></div>`
+  }
+  open('大齿轮带小齿轮，为什么更费力？',`
+    <p>左手都用 <b>2 挡（${a.front} 齿）</b>。脚踏转一圈，两条链都走 ${a.front} 节。看白点绕后轮转了几圈。</p>
+    <canvas id="twin" width="620" height="246" aria-label="左侧右手 1 挡，右侧右手 7 挡。橙色线条从后轮轴心指向齿片边缘，表示力臂。"></canvas>
+    <div class="result"><strong id="demoLabel">脚踏 0.00 圈</strong><button class="secondary" id="replay">暂停</button></div>
+    <h3>同样的踏频，右 7 挡的车速是右 1 挡的 ${times} 倍</h3>
+    <div class="result">${box(a,1)}${box(b,7)}</div>
+    <p class="small" style="margin-top:8px">按 ${state.cadence} rpm 算车速，按相同的曲柄扭矩 ${params.torque} N·m 比较后轮扭矩。</p>
+    <h3>橙色线是力臂，越短就越费力</h3>
+    <p>橙色箭头表示链条的拉力。从后轮轴心到链条的橙色线，就像一把扳手。换到右 7 挡，链条拉的位置更靠近轮轴。要得到相同的后轮扭矩，脚就得用约 <strong class="orange">${times} 倍</strong> 的力。</p>
+    <p>前牙盘越大，每圈拉过的链条越长，同样脚力下链条拉力就越小。上坡用小牙盘配大飞轮，能把更多扭矩传给后轮。平路骑顺后，换小飞轮能让每一脚走得更远。</p>
+    <div class="formbuttons"><button class="secondary" id="demoHill">试试上坡</button><button class="primary" id="demoFast">试试平路加速</button></div>`)
+  demo={progress:reduced?1:0,running:!reduced}
+  comparison($('twin'),params,demo.progress)
+  if(reduced){txt('demoLabel','脚踏 1.00 圈');txt('replay','再踩一圈')}
+  $('replay').onclick=()=>{
+    if(demo.progress>=1)demo.progress=0
+    demo.running=!demo.running;txt('replay',demo.running?'暂停':'继续')
+  }
+  $('demoHill').onclick=()=>{dialog.close();set(presets.hill)}
+  $('demoFast').onclick=()=>{dialog.close();set(presets.fast)}
+}
+$('learn').onclick=$('compare').onclick=compare
+
+function settings(){
+  function input(name,val,label){
+    return `<label>${label}<input type="number" inputmode="numeric" step="1" name="${name}" value="${val}" aria-label="${name.startsWith('front')?'前牙盘':name.startsWith('rear')?'后飞轮':''}${label}"></label>`
+  }
+  function list(type,p){return p[type].map((v,i)=>input(type+i,v,i+1+' 挡')).join('')}
+  function fields(p){return `
+    <h3>左手 · 前牙盘齿数</h3>
+    <div class="formgrid">${list('front',p)}</div>
+    <h3>右手 · 后飞轮齿数</h3>
+    <div class="formgrid seven">${list('rear',p)}</div>
+    <h3>骑行与传动</h3>
+    <div class="formgrid">
+      ${input('circumference',p.circumference,'轮周长 (mm)')}
+      ${input('mass',p.mass,'人车总重 (kg)')}
+      ${input('crank',p.crank,'曲柄长度 (mm)')}
+      ${input('torque',p.torque,'参考扭矩 (N·m)')}
+      ${input('efficiency',p.efficiency,'传动效率 (%)')}
+    </div>`}
+  open('车辆参数',`
+    <p><b class="orange">默认值为示例。</b> 未核实千里行 M985 实车的原装齿数和轮周长。可按齿片上的 T 数和车轮滚动一圈的距离修改。</p>
+    <form novalidate id="paramsForm"><div id="fields">${fields(params)}</div>
+      <p class="small" style="margin-top:14px">示例齿数参考禧玛诺 <a target="_blank" rel="noopener" href="https://bike.shimano.com/de-DE/products/components/pdp.P-FC-TY301.html">FC-TY301</a> 与 <a target="_blank" rel="noopener" href="https://bike.shimano.com/products/components/pdp.P-MF-TZ500-7.html">MF-TZ500-7</a>。修改仅保存在当前浏览器。</p>
+      <div id="error" role="alert"></div>
+      <div class="formbuttons"><button type="button" class="secondary" id="restore">恢复示例</button><button class="primary" type="submit">应用参数</button></div>
+    </form>`)
+  $('restore').onclick=()=>{$('fields').innerHTML=fields(example);txt('error','')}
+  $('paramsForm').onsubmit=e=>{
+    e.preventDefault()
+    const data=new FormData(e.target),p={}
+    for(const [k,v] of Object.entries(example))p[k]=Array.isArray(v)?v.map((_,i)=>Number(data.get(k+i))):Number(data.get(k))
+    const error=validate(p)
+    if(error){txt('error',error);return}
+    params=p;gearButtons();set({})
+    try{localStorage.setItem(key,JSON.stringify(p))}catch{txt('error','参数已应用，当前浏览器无法记住修改。');return}
+    dialog.close()
+  }
+}
+$('settings').onclick=$('params').onclick=settings
+function math(selected){
+  const m=metrics,p=params,base=calculate(params,initial)
+  const entries={
+    ratio:['传动比 '+f(m.ratio),'前牙盘齿数 ÷ 后飞轮齿数 = '+m.front+' ÷ '+m.rear+'。脚踏转一圈，后轮转 '+f(m.ratio)+' 圈，前进 '+f(m.distance)+' 米。'],
+    speed:['理论车速 '+f(m.speed,1)+' km/h','踏频 × 传动比 × 轮周长（米）× 0.06。保持 '+state.cadence+' rpm 时，后轮每分钟转 '+f(m.rpm,1)+' 圈。坡度增大，想维持这个转速就得加力。'],
+    torque:['同样用力时的后轮扭矩 '+f(m.torque,1)+' N·m','参考曲柄扭矩 × 传动效率 ÷ 传动比。固定用 '+p.torque+' N·m 和 '+p.efficiency+'% 比较各挡的放大效果。传动比越小，后轮扭矩越大。'],
+    effort:['维持当前踏频的相对踩踏力度 '+f(m.effort)+' 倍','以左 2、右 4，平路 75 rpm 的等效踏力 '+f(base.force,1)+' N 为 1 倍。此时坡度 '+state.grade+'%，匀速需要后轮扭矩 '+f(m.needed,1)+' N·m，对应踏力 '+f(m.force,1)+' N、骑手功率约 '+Math.round(m.watts)+' W。']
+  }
+  const order=Object.keys(entries).sort((a,b)=>Number(b===selected)-Number(a===selected))
+  open('实时数据怎么算？',order.map(k=>`<div class="formula ${selected===k?'selected':''}"><b>${entries[k][0]}</b><p>${entries[k][1]}</p></div>`).join('')+`
+    <h3>为什么上坡时只有踩踏力度变化？</h3>
+    <p>上坡时，挡位和踏频决定理论车速。想维持这个速度，你要额外克服重力。后轮扭矩一栏固定脚力做对比，实际需要的扭矩会随坡度增加。</p>
+    <h3>估算条件</h3>
+    <p class="small">按无风匀速骑行计算。总阻力为坡度阻力、滚动阻力和风阻之和。等效踏力 = 总阻力 × 轮半径 × 传动比 ÷ 传动效率 ÷ 曲柄长度。滚阻系数 0.008，空气密度 1.225 kg/m³，风阻面积 0.5 m²。齿轮动画为侧视示意，播放倍速只影响画面。</p>
+    <div class="formbuttons"><button class="secondary" id="goSettings">修改车辆参数</button></div>`)
+  $('goSettings').onclick=settings
+}
+$('math').onclick=()=>math()
+all('[data-metric]').forEach(b=>b.onclick=()=>math(b.dataset.metric))
+
+
+return {};})();
+
+</script>
+</body>
+</html>
