@@ -75,14 +75,99 @@ header,#steps{grid-column:1/3;margin-inline:0;padding-inline:0}
 @media(max-width:570px){main{min-height:100svh}#visual{min-height:210px}#work{gap:9px}#panel{padding-bottom:0}canvas{width:min(100%,max(272px,calc((100svh - var(--used,490px)) * 1.324)))}.row .group{min-width:0}#above{min-width:0}
 @media(max-height:750px){#work{gap:7px;padding-block:11px 9px}#intro{font-size:13px}.meta{font-size:11px}#work p{font-size:13px}.group button{min-height:32px}.tags{font-size:11px;gap:4px 9px}#visual{margin-block:2px 6px}#work .hint{font-size:12px}h1{font-size:21px}#panel{border-radius:20px 20px 0 0}#above{padding-top:8px}}
 }
+#steps{gap:6px}
+#steps span{background:#ffffff20;flex:1;border-radius:5px;height:5px;overflow:hidden}
+#steps i{display:block;background:linear-gradient(95deg,#49c4c1,#8af4d9);height:100%;border-radius:5px}
+#meta{letter-spacing:.04em;justify-content:space-between}
+#meta span{font:500 12px/1.4 ui-sans-serif,sans-serif;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+#intro{line-height:1.55} .practise #intro{color:#ecf6fc;font-size:16px;font-weight:500}
+.practise h1{font-size:clamp(20px,5.3vw,28px)}
+footer{background:var(--paper);border-radius:0 0 24px 24px;gap:9px}
+#back,#start{font-size:14px;white-space:nowrap;flex-shrink:0}
+#start{font-weight:600;color:#416078;padding:0 5px}
+#back{padding:0 4px 0 0}
+#next{background:#076b65;min-height:50px;box-shadow:0 3px 9px #0a655c23;min-width:62%;font-size:16px;border-radius:15px;font-weight:700;gap:10px}
+#next small{font-size:12px;font-weight:500;opacity:.88;border-left:1px solid #fff6;line-height:1.2;padding-left:10px;white-space:nowrap}
+#next.waiting{color:#456070;background:#e0e9ec;box-shadow:none}#next.waiting svg{color:inherit}#next.waiting small{border-color:#5c818860}
+#next span{white-space:nowrap}
+#work .read,#work .verdict{min-height:28px;display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:14px}
+#work .read button,.verdict button{display:flex;align-items:center;gap:4px;color:var(--accent);font-weight:600;font-size:13px;min-height:32px;padding:2px 0 2px 9px}
+.verdict button svg{width:15px}
+.verdict.yes{color:#086859}.verdict.no{color:#a44119}
+.answers button{padding:7px 5px;font-size:14px;min-height:47px}
+.answers button:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+.answers button.lose .number,.answers button.win .number{color:inherit}
+#work .why{color:#204459;animation:show .23s ease-out both}
+@keyframes show{from{opacity:.35;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+#work .explain{font-size:13px}
+.backTo{background:#076b65;color:white;width:100%;height:46px;border-radius:14px;font-weight:650}
+.stats{display:grid;gap:5px}
+.stats>div{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.stats b{font-variant-numeric:tabular-nums;color:#086c6b}
+dialog .jump b{margin-left:auto;color:#0a7471;font-size:12px}
+dialog .jump small{font-size:11px;color:#57707e}
+dialog .jump{min-height:44px}
+dialog h3{font-size:15px}
+.dialogTop{position:sticky;top:-20px;z-index:2;background:#f6f9fa;padding-block:12px 10px;margin-top:-12px}
+@media(max-width:899px),(max-height:499px){
+ html{scroll-padding-bottom:90px}
+ main{min-height:100vh;min-height:100dvh;--foot:76px}
+ header{padding-top:max(9px,env(safe-area-inset-top))}
+ #panel{padding-bottom:var(--foot);margin-bottom:0;border-radius:24px 24px 0 0}
+ #visual{min-height:0;flex:1 0 auto}
+ canvas{width:min(100%,520px,max(258px,calc((100dvh - var(--used,490px)) * 1.324)))}
+ footer{position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:5;width:min(100%,570px);padding:9px var(--gap) max(11px,env(safe-area-inset-bottom));border-radius:0}
+ #work{gap:9px;padding:13px var(--gap)}
+ .practise #work{padding-top:9px}
+ .practise #visual{margin-bottom:5px}
+}
+@media(max-height:755px) and (max-width:899px){
+ #above{padding-top:7px}.meta{font-size:11px}#meta span{font-size:11px}
+ .practise #intro{font-size:15px;line-height:1.46}.practise h1{font-size:19px}
+ .player{margin-top:8px;padding-block:4px;min-height:42px}
+ #work{padding-block:9px;gap:7px}
+ #next{min-height:46px}.answers button{min-height:42px}
+ footer{padding-block:7px max(8px,env(safe-area-inset-bottom))}
+ #work .why{font-size:13px;line-height:1.52}
+ #work .read,#work .verdict{min-height:25px;font-size:13px}
+ #work .read button,.verdict button{min-height:27px}
+ canvas{width:min(100%,max(246px,calc((100dvh - var(--used,490px)) * 1.324)))}
+}
+@media(max-width:359px){
+ main{--gap:12px}#next{padding-inline:10px;font-size:15px;gap:7px}
+ #next small{font-size:11px;padding-left:7px}
+ #back,#start{font-size:13px}
+ .answers button{font-size:13px}
+ .number{margin-right:5px}
+ #work .read button,.verdict button{font-size:12px}
+ .practise #intro{font-size:14px}
+}
+@media(min-width:900px) and (min-height:500px){
+ .practise #intro{font-size:18px}
+ #visual{align-self:center;width:100%}
+ #above{padding-top:28px}
+ footer{position:sticky;bottom:0;z-index:2}
+ #next{min-width:65%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-height:665px) and (max-width:899px){
+ header{padding-top:max(5px,env(safe-area-inset-top))}#steps{margin-top:6px}
+ #work .hint{line-height:1.36}
+ #above{padding-top:6px}
+ #work p{line-height:1.48}
+ #work .why{line-height:1.5}
+ .player{margin-top:6px}
+ #visual{margin-block:1px 4px}
+ canvas{width:min(100%,max(224px,calc((100dvh - var(--used,490px)) * 1.324)))}
+}
 </style></head><body>
-<main><header><div class="brand"><svg width="29" height="29" viewBox="0 0 30 30"><circle cx="15" cy="15" r="11"/><ellipse rx="6" ry="11" cx="15" cy="15" transform="rotate(30 15 15)"/><path d="M6 9Q11 17 25 19"/><path d="M21 2Q29 3 27 8l-1-3"/></svg>地转偏向力</div><button class="tool" id="menu"><svg width="17" height="17" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/></svg>课程目录</button></header>
-<div id="steps"></div>
-<section id="above"><div class="meta" id="meta"></div><h1></h1><p id="intro"></p>
+<main><header><div class="brand"><svg width="29" height="29" viewBox="0 0 30 30"><circle cx="15" cy="15" r="11"/><ellipse rx="6" ry="11" cx="15" cy="15" transform="rotate(30 15 15)"/><path d="M6 9Q11 17 25 19"/><path d="M21 2Q29 3 27 8l-1-3"/></svg>地转偏向力</div><button class="tool" id="menu"><svg width="17" height="17" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/></svg>目录</button></header>
+<div id="steps" role="img"></div>
+<section id="above"><div class="meta" id="meta"></div><h1 aria-live="polite"></h1><p id="intro"></p>
 <div class="player"><button id="listen"></button><label id="wave"><input aria-label="讲解进度" type="range" min="0" max="1000" value="0"></label><span id="clock"></span><button id="caption">讲稿</button></div>
 </section>
 <section id="visual"><canvas width="1200" height="906" aria-label="实验动画"></canvas><div class="tags"></div></section>
-<section id="panel"><div id="work"></div><footer><button id="back"></button><button id="next"></button></footer></section></main>
+<section id="panel"><div id="work"></div><footer><span id="start"></span><button id="back"></button><button id="next"></button></footer></section></main>
 <dialog><div class="dialogTop"><h2></h2><button aria-label="关闭" onclick="dlg.close()"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><section id="body"></section></dialog>
 <script src="earth.js"></script>
-<script src="lesson.js"></script></body></html>
+<script src="lesson.js?v=path3"></script></body></html>

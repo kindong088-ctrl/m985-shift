@@ -18,42 +18,199 @@ const pi=Math.PI,rad=pi/180,{cos,sin,abs,round}=Math,hot='#ffb669',ice='#6be6ff'
 const glyph=(s,w=19)=>'<svg viewBox="0 0 24 24" width="'+w+'" height="'+w+'"><path d="'+s+'"/></svg>'
 const left=glyph('M14 5l-7 7 7 7'),right=glyph('M9 5l7 7-7 7'),phones=glyph('M3 14v-2a9 9 0 0 1 18 0v2M3 13h4v7H5q-2 0-2-2zM21 13h-4v7h2q2 0 2-2z',18)
 const pad=n=>('0'+n).slice(-2),mm=t=>Math.floor(t/60)+':'+pad(Math.floor(t%60)),dirs=['北','东北','东','东南','南','西南','西','西北'],idx=n=>(n+80)%8
-const names=['转盘实验','地球上的偏转','风的形成','读图应用','读图挑战'],sec=[0,0,1,1,1,2,2,2,3,3,3,4]
-let motion=false, page=0,played=0,pred=-1,spin=1,cam=0,hemi=1,dir=4,face=false,lat=23,speed=10,level=0,drag=2,trial=-1,curve=0,chosen=-1,sys=1,site=1,pressed=false
-let p=0,t0=0,run=false,tick=0,frame=0,quizN=0,checked=-1,score=0,miss=[],order=[]
+let motion=false, page=0,played=0,pred=-1,spin=1,cam=0,hemi=1,dir=4,face=false,lat=23,speed=10,level=0,drag=2,sys=1,site=1,pressed=false
+let p=0,t0=0,run=false,tick=0,frame=0
 const timerBar=Array.from({length:38},(_,i)=>'<i style="height:'+round(4+17*abs(sin(i*3.7)*cos(i*.3))+4*sin(i)**2)+'px"></i>').join('')
 $('#wave').insertAdjacentHTML('afterbegin',timerBar)
-function showAudio(){say.innerHTML=audio.paused?phones+(audio.ended?'再听一遍':audio.currentTime?'继续讲解':'听老师讲'):glyph('M8 5v14M16 5v14')+'暂停讲解'
-const n=audio.duration||durations[page];$('#clock').textContent=mm(audio.currentTime||n);seek.value=1000*audio.currentTime/n;document.querySelectorAll('#wave i').forEach((s,i)=>s.style.background=i<38*audio.currentTime/n?hot:'')}
+function showAudio(){say.innerHTML=audio.paused?phones+(audio.ended?'再听一遍':audio.currentTime?'继续讲解':question?'听讲解':'听老师讲'):glyph('M8 5v14M16 5v14')+'暂停讲解'
+const n=audio.duration||durations[lesson]||1;$('#clock').textContent=mm(audio.currentTime||n);seek.value=1000*audio.currentTime/n;document.querySelectorAll('#wave i').forEach((s,i)=>s.style.background=i<38*audio.currentTime/n?hot:'')}
 audio.ontimeupdate=audio.onended=audio.onplay=audio.onpause=audio.onloadedmetadata=showAudio
 seek.oninput=()=>{if(audio.duration)audio.currentTime=audio.duration*seek.value/1000}
 say.onclick=async()=>{if(!audio.paused){audio.pause();return}try{await audio.play()}catch(e){if(e.name!=='AbortError')transcript('语音未加载，先看讲稿')}}
 function pop(title,body){$('dialog h2').textContent=title;$('#body').innerHTML=body;dlg.showModal();dlg.scrollTop=0}
-function transcript(title='本节讲稿'){pop(title,'<h3>'+lessons[page][0]+'</h3>'+lessons[page].slice(2).map(s=>'<p>'+s+'</p>').join(''))}
+function transcript(title='本节讲稿'){pop(title,'<h3>'+lessons[lesson][0]+'</h3>'+lessons[lesson].slice(2).map(s=>'<p>'+s+'</p>').join('')+(question?'<button class="backTo" onclick="dlg.close()">返回本题</button>':''))}
 $('#caption').onclick=()=>transcript()
-$('#menu').onclick=()=>pop('课程目录','<small>高一地理 · 大气的水平运动</small>'+lessons.map((a,i)=>(sec[i]!==sec[i-1]?'<h3>'+names[sec[i]]+'</h3>':'')+'<button class="jump '+(i===page?'sel':'')+'" onclick="dlg.close();go('+i+')"><span>'+pad(i+1)+'</span>'+a[0]+'</button>').join('')+
-'<details><summary>课本对照与资料</summary><p>参照人教版高中地理必修第一册第二章第二节。图 2.14 对应起风，图 2.15 对应高空风，图 2.16 对应近地面风，图 2.17 的读图活动改编为第 9、10 节。转盘、纬度与气旋是拓展实验。</p><p>实验采用局地水平面近似，偏转已放大。稳定风的受力图使用平直等压线模型。风向按来向命名。</p><small>演示参考 <a href="https://www.youtube.com/watch?v=dt_XJp77-mk">MIT 转盘实验</a> · <a href="https://www.douyin.com/video/7437498406731255098">风向判读</a><br>地球贴图 © <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>，已调色和缩放，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。中文合成语音。</small></details>')
-function go(n){
- page=n;run=false;p=0;audio.pause();audio.src=typeof embedded!=='undefined'?embedded[n]:pad(n)+'.mp3';audio.preload='metadata';showAudio()
- $('#steps').innerHTML=lessons.map((l,i)=>'<button aria-label="'+l[0]+'" onclick="go('+i+')" class="'+(n==i?'here':i<n?'done':'')+'"></button>').join('')
- $('#meta').innerHTML=names[sec[n]]+' <span>'+pad(n+1)+' / 12</span>'+(n>=5&&n<=7?' · 图 2.'+(n+9):'')
- $('h1').textContent=lessons[n][0];$('#intro').textContent=lessons[n][1];V.setAttribute('aria-label',lessons[n][0])
- V.style.touchAction=[3,8].includes(n)?'none':'pan-y'
- if(n===0){played=0;pred=-1;spin=1;cam=0}
- if(n===1){spin=1;cam=1}
- if(n===2)hemi=1;
- if(n===3){motion=false;dir=4;hemi=1;face=false}
- if(n===4){lat=23;speed=10}
- if(n===6){level=0;hemi=1}
- if(n===7){drag=2;hemi=1}
- if(n===8){curve=0;chosen=-1}
- if(n===9)trial=-1
- if(n===10){sys=1;site=1;hemi=1}
- if(n===11&&!order.length)restart(false)
- viewUI()
- if([1,3].includes(n))replay()
+const materials='<details><summary>课本对照与资料</summary><p>参照人教版高中地理必修第一册第二章第二节。图 2.14 对应起风，图 2.15 对应高空风，图 2.16 对应近地面风，图 2.17 的读图活动改编为画风练习与疏密比较。转盘、纬度与气旋是拓展实验。</p><p>实验采用局地水平面近似，偏转已放大。稳定风的受力图使用平直等压线模型。风向按来向命名。</p><small>演示参考 <a href="https://www.youtube.com/watch?v=dt_XJp77-mk">MIT 转盘实验</a> · <a href="https://www.douyin.com/video/7437498406731255098">风向判读</a><br>地球贴图 © <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>，已调色和缩放，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。中文合成语音。</small></details>'
+const stages=[
+ ['入门','看懂偏转',[0,1,'catch',2,'pole']],
+ ['基础','判断左右',[3,'up','down','diag',4,'lat','force']],
+ ['进阶','风的形成',[5,'start','tight',6,6.1,6.2,'balance',7,'drag']],
+ ['读图','一步步画风',['pen0','pen1','pen2','pen3',10,'low']],
+ ['综合','独立判断',['scale','high','surface','inverse','city']]
+]
+const labels={0:'转盘传球',1:'切换视角',2:'地球自转',3:'跟着人看',4:'偏转强弱',5:'起风原因',6:'高空起风',6.1:'风向偏转',6.2:'两力平衡',7:'地面摩擦',10:'台风环流'}
+const heads={6:'高空的风，怎样吹起来？',6.1:'风一转，偏向力也转吗？',6.2:'两力相抵，风会停吗？'}
+const bridge={
+ 1:'把相机装在盘上，再看同一球。',
+ 2:'站在地球上，就像跟着转盘转。换到另一个极点上空看看。',
+ 3:'先面向橙色箭头，再找自己的左右手。换个方向试试。',
+ 4:'已经会判断往哪边偏了。风速相同，离赤道越远会怎样？',
+ 5:'偏向力只能让风转弯。最初是谁推动了空气？图中每条线连接同一高度上气压相等的点。',
+ 6:'只看高空，先忽略摩擦。顺着蓝色箭头，看空气从高压吹向低压。',
+ 6.1:'空气已经动起来了。跟着橙色箭头，找一找粉色箭头指向哪边。',
+ 6.2:'比较蓝色和粉色箭头的长度、方向，再看橙色的风。',
+ 7:'高空的风沿等压线吹。回到近地面，拖动滑块，看看摩擦怎样改变风向。',
+ 10:'把等压线围成一圈，低压就在中间。点四周的观测点，换个位置看风。'
+}
+const path=stages.flatMap(s=>s[2]),tests=path.filter(k=>typeof k==='string'),titleOf=k=>bank[k]?.topic||labels[k]
+const key='coriolis.lesson.path.v3'
+let route=path,pos=0,item,question,lesson,answers={},preferences={},drill='',visited=[],reviewed={},hintOn=false
+const answered=k=>Number.isInteger(answers[k]),wrong=k=>answered(k)&&answers[k]!==bank[k].correct
+const pending=()=>route.filter(k=>bank[k]&&!answered(k)),mistakes=()=>route.filter(k=>bank[k]&&wrong(k))
+function snapshot(){
+ if(page===12||page===11)return
+ preferences[item]={played:played?2:0,pred,spin,cam,hemi,dir,face,lat,speed,drag,sys,site,compact,motion}
+}
+function save(){
+ snapshot()
+ try{localStorage.setItem(key,JSON.stringify({pos,answers,preferences,visited,drill,queue:drill?route:null,reviewed}))}catch{}
+}
+function resume(){
+ try{
+  const v=JSON.parse(localStorage.getItem(key))
+  if(v&&v.answers&&v.preferences&&Array.isArray(v.visited)&&(!v.drill||(v.queue?.length&&v.queue.every(k=>tests.includes(k))))){
+   answers=v.answers;preferences=v.preferences;visited=v.visited;drill=v.drill;reviewed=v.reviewed||{}
+   if(drill)route=v.queue
+   if(Number.isInteger(v.pos)&&v.pos>=0&&v.pos<=route.length)pos=v.pos
+  }
+ }catch{}
+ enter(pos,false)
+}
+function openLesson(n){
+ if(drill){answers=reviewed;reviewed={};drill='';route=path}
+ enter(path.indexOf(n))
+}
+function again(kind){
+ if(!kind){preferences={};answers={};visited=[];reviewed={};drill='';route=path;enter(0,false);return}
+ const q=kind==='miss'?mistakes():kind==='gap'?pending():tests
+ if(!q.length)return
+ if(!drill)reviewed={...answers}
+ route=q;drill=kind;answers={};enter(0,false)
+}
+function showMenu(){
+ const link=(k,i)=>'<button class="jump '+(i===pos?'sel':'')+'" onclick="dlg.close();enter('+i+')"><span>'+pad(i+1)+'</span>'+titleOf(k)+(bank[k]?'<small>练习</small>':'')+'<b>'+(i===pos?'当前':bank[k]?(answered(k)?wrong(k)?'待订正':'✓':''):visited.includes(k)?'✓':'')+'</b></button>'
+ let nav=drill?'<h3>'+drillName()+'</h3>'+route.map(link).join('')+'<button class="softbtn" onclick="dlg.close();openLesson(0)">返回课程</button>':
+ stages.map(([tag,name,nodes],i)=>'<h3>'+pad(i+1)+'　'+tag+' · '+name+'</h3>'+nodes.map(k=>link(k,path.indexOf(k))).join('')).join('')
+ pop('学习路线',nav+materials)
+ const now=dlg.querySelector('.sel');if(now)now.scrollIntoView({block:'center'})
+}
+$('#menu').onclick=showMenu
+function drillName(){return drill==='gap'?'补做练习':drill==='miss'?'错题重练':'整套练习'}
+function enter(i,remember=true){
+ if(remember)snapshot()
+ if(drill==='gap'&&i>=route.length&&!pending().length){
+  route=path;answers=reviewed;reviewed={};drill='';i=route.length
+ }
+ pos=Math.max(0,Math.min(route.length,i));item=route[pos];question=bank[item];hintOn=false
+ if(item!==undefined&&!visited.includes(item))visited.push(item)
+ page=item===undefined?12:question?11:Math.floor(item)
+ lesson=question?(stages[4][2].includes(item)?11:question.lesson):page
+ run=false;p=0;level=page===6?Math.round((item-6)*10):0
+ const state=preferences[item]||(page===6&&level>0?preferences[+(item-.1).toFixed(1)]:null)||{}
+ ;({played=0,pred=-1,spin=1,cam=page===1?1:0,hemi=1,dir=0,face=false,lat=23,speed=10,drag=2,sys=1,site=1,compact=0,motion=false}=state)
+ if(played||page===3)p=1
+ const prevAudio=audio.getAttribute('data-part')
+ if(page===12||String(lesson)!==prevAudio||page!==6){
+  audio.pause()
+  if(page!==12){
+   audio.setAttribute('data-part',lesson)
+   audio.src=typeof embedded!=='undefined'?embedded[lesson]:pad(lesson)+'.mp3';audio.preload='metadata';showAudio()
+  }else audio.removeAttribute('data-part')
+ }
+ $('.player').hidden=page===12
+ V.style.touchAction=page===3?'none':'pan-y'
+ headerUI();viewUI()
+ if(page===1||page===3)replay()
  scrollTo(0,0)
 }
+function headerUI(){
+ const stage=stages.findIndex(s=>s[2].includes(item)),end=page===12
+ const [rank,name,list]=end?['','',[]]:stages[stage]
+ const section=drill?route:list,num=section.indexOf(item)+1
+ const bar=$('#steps')
+ bar.innerHTML=(drill?[route]:stages.map(s=>s[2])).map((g,i)=>{
+ const fill=end||!drill&&i<stage?100:drill||i===stage?100*num/g.length:0
+ return '<span><i style="width:'+fill+'%"></i></span>'}).join('')
+ bar.setAttribute('aria-label',end?'本轮结束':'学习进度 '+(pos+1)+' / '+route.length)
+ $('#meta').innerHTML=end?'学习报告':(drill?drillName():'第 '+(stage+1)+' 关 · '+rank+'　'+name)+'<span>'+num+' / '+section.length+(stage===4||drill?' 题':' 步')+'</span>'
+ const fig=page>=5&&page<=7?'图 2.'+(page+9):''
+ const nameText=end?'本轮完成':question?question.topic:heads[item]||lessons[page][0]
+ $('h1').textContent=nameText
+ $('#intro').textContent=end?'':question?question.ask:bridge[item]||lessons[page][1]
+ V.setAttribute('aria-label',nameText+(fig?' · '+fig:''))
+ document.body.classList.toggle('practise',!!question)
+ document.body.classList.toggle('finished',end)
+}
+function record(n){
+ if(!question||answered(item))return
+ answers[item]=n
+ if(drill)reviewed[item]=n
+ hintOn=false;viewUI();revealWork()
+}
+function revealWork(){
+ requestAnimationFrame(()=>{
+  const a=W.getBoundingClientRect(),bottom=$('footer').getBoundingClientRect().top
+  if(a.bottom>bottom+2)window.scrollBy({top:Math.min(a.top-6,a.bottom-bottom+4),behavior:'smooth'})
+ })
+}
+function toggleTip(){
+ hintOn=!hintOn;viewUI();revealWork()
+}
+function exercise(){
+ const {options,correct,why,tip}=question,ans=answers[item],done=answered(item)
+ const coach={
+  down:['地图右边是东。你已经转身朝南，右手会指向西。'],
+  diag:['东南是右手方向。换到南半球要看左手，面朝东北，左手指西北。'],
+  start:['空气还没动，地转偏向力为零。先有水平气压梯度力，才有风。'],
+  drag:[null,'粉色箭头与风垂直，是偏向力。摩擦力要和风正好反向，找西南方的绿色箭头。'],
+  pen2:[null,null,'正东沿着等压线吹，像高空风。近地面有摩擦，风还会向北侧的低压靠近，吹向东北。','正北是气压梯度力的方向。风还会向右偏，斜着吹向东北。'],
+  pen3:['你读出了去向。风按来向命名，沿着橙线往回找，是西南风。'],
+  high:[null,null,null,'向东吹的风来自西方，叫西风。风名看箭尾。'],
+  surface:['西北是风吹去的方向。题目问风名，反过来看，是东南风。'],
+  city:['你找对了风吹去的方向。它吹向西南，来自东北，所以是东北风。']
+ }
+ const label=item.startsWith('pen')?'画风向 · '+(Number(item[3])+1)+' / 4':drill?drillName():stages[4][2].includes(item)?'独立读图':'随堂练习'
+ const helper='<button class="tip" aria-expanded="'+hintOn+'" onclick="toggleTip()">'+glyph('M9 18h6M10 21h4M9 15c0-2-3-3-3-7a6 6 0 0 1 12 0c0 4-3 5-3 7Z',16)+(hintOn?'收起提示':'给我提示')+'</button>'
+ let a=done?'<div class="verdict '+(ans===correct?'yes':'no')+'" role="status"><b>'+(ans===correct?'✓  答对了':'选了 '+'ABCD'[ans]+'，正确答案是 '+'ABCD'[correct])+'</b><button onclick="transcript(\'回顾知识点\')">回顾讲解 '+right+'</button></div>':
+ '<div class="read"><b>'+label+' · 选一项</b>'+helper+'</div>'
+ if(hintOn&&!done)a+='<p class="explain">'+tip+'</p>'
+ a+=choices(options,done?ans:-1,correct,'record')
+ if(done)a+='<p class="why">'+(coach[item]?.[ans]||why)+'</p>'
+ return a
+}
+function summary(){
+ const gaps=pending().length,bad=mistakes().length,n=route.filter(k=>bank[k]&&answered(k)).length
+ $('h1').textContent=gaps?'还有 '+gaps+' 题没做':bad?'再练 '+bad+' 道错题':drill==='miss'?'这一轮错题都订正了！':'这一轮全对了！'
+ $('#intro').textContent='本轮已答 '+n+' 题，答对 '+(n-bad)+' 题。'
+ let s='<div class="stats">'+stages.map(([tag,name,nodes])=>{
+  const q=nodes.filter(k=>bank[k]&&route.includes(k)),ok=q.filter(k=>answered(k)&&!wrong(k)).length
+  return q.length?'<div><span>'+tag+' · '+name+'</span><b>'+ok+' / '+q.length+'</b></div>':''
+ }).join('')+'</div>'
+ if(!gaps&&!bad)s+=btn('从转盘实验重新开始',"again('')")
+ return s
+}
+function navigation(){
+ const back=$('#back'),next=$('#next'),prev=route[pos-1],after=route[pos+1],end=page===12
+ const waiting=!!question&&!answered(item),isFirst=pos===0
+ back.hidden=isFirst
+ $('#start').hidden=!isFirst
+ $('#start').textContent=drill?'第 1 题':played?'实验 01':'先猜一猜'
+ back.innerHTML=left+(question&&bank[prev]||end?'上一题':'上一步')
+ back.onclick=()=>enter(pos-1)
+ const caption=end?(pending().length?'补做练习':mistakes().length?'只练错题':'再练一轮'):!page&&!played?'试投一次':
+ after===undefined?'查看成绩':question&&bank[after]?'下一题':'下一步'
+ const sub=end?'':waiting?'先选答案':!page&&!played?'看结果':titleOf(after)||''
+ next.innerHTML='<span>'+caption+'</span>'+(sub?'<small>'+sub+'</small>':'')+right
+ next.classList.toggle('waiting',waiting)
+ next.setAttribute('aria-label',caption+(sub?' · '+sub:''))
+ next.onclick=()=>{
+  if(end){again(pending().length?'gap':mistakes().length?'miss':'all');return}
+  if(waiting){if(!hintOn)toggleTip();else revealWork();return}
+  if(!page&&!played){serve(-1);return}
+  enter(pos+1)
+ }
+}
+
 function replay(){p=0;run=true;t0=performance.now();request()}
 function serve(n,mode=1){pred=n;spin=mode;played=1;replay();viewUI()}
 function setView(n){cam=n;viewUI()}
@@ -61,8 +218,8 @@ function setSpin(n){spin=n? -1:1;replay();viewUI()}
 function north(n){hemi=n?-1:1;if(page===3)replay();viewUI()}
 function turn(n){dir=idx(n);replay();viewUI()}
 function followBall(){motion=!motion;replay();viewUI()}
-function forceStage(n){level=n;replay();viewUI()}
-function pick(n){chosen=n;viewUI()}
+function forceStage(n){enter(route.indexOf(6+n/10))}
+
 function flow(n){sys=n?-1:1;viewUI()}
 function locate(n){site=n;viewUI()}
 const tag=(t,col)=>'<span><i style="background:'+col+'"></i>'+t+'</span>'
@@ -74,19 +231,18 @@ const hint=s=>'<p class="hint">'+s+'</p>'
 const detail=(t,s)=>'<details><summary>'+t+'</summary><p>'+s+'</p></details>'
 const range=(s,id,a,b,n,f)=>'<label class="range">'+s+'<input type="range" min="'+a+'" max="'+b+'" value="'+n+'" oninput="'+f+'"><b id="'+id+'"></b></label>'
 const choices=(arr,ans,real,fun)=>'<div class="answers">'+arr.map((s,i)=>'<button class="'+(ans<0?'':i===real?'win':ans===i?'lose':'')+'" '+(ans<0?'':'disabled')+' onclick="'+fun+'('+i+')"><span class="number">'+'ABCD'[i]+'</span>'+s+'</button>').join('')+'</div>'
-const titles=['换个视角看','换到地球上','练左右判断','比较偏转强弱','风从哪里来','看高空风','加上摩擦力','试画风向','比较风速','体验台风','开始闯关','']
 const sideName=()=>hemi>0?'右':'左'
 function viewUI(){
- let chunk='',tags='',label=titles[page],next=()=>go(page+1)
+ let chunk='',tags=''
  if(page===0){
  tags=tag('你在圆心',hot)+tag('接球人',mint)+tag('瞄准方向',snow)
- if(!played)chunk='<h2>同学不挪步，球能传到她手里吗？</h2>'+pair('能接到','接不到','serve(0)','serve(1)')+hint('选一个答案，马上试投。')
+ if(!played)chunk='<h2>她站在盘上不挪步，能接住吗？</h2>'+pair('能接到','接不到','serve(0)','serve(1)')+hint('点选项试投，观察球和人的位置。')
  else {chunk='<p id="result" aria-live="polite">'+(run?'看住球，再看看接球人的位置。':resultText())+'</p>'+pair('停盘对照','转动重试','serve(-1,0)','serve(-1,1)')
- chunk+=hint(run?"固定相机 · 从场外俯视":"同一个方向投球，改变的是接球人的位置。")}
+ chunk+=hint(run?"固定相机 · 从场外俯视":"下一步，跟转盘一起转，看看球怎么走。")}
  }
  if(page===1){
  tags=tag('球的轨迹',hot)+tag('接球人',mint)+tag('最初瞄准线',snow)
- chunk=seg(['场外相机','盘上相机'],cam,'setView')+'<div class="row">'+seg(['逆时针 ↺','顺时针 ↻'],spin===1?0:1,'setSpin')+btn('重放','replay()')+'</div>'+range('回放','pct',0,100,round(p*100),'seekDemo(+this.value)')+'<p>'+(cam?'接球人在画面里不动。相机也跟着盘转，球看起来向<strong>'+(spin>0?'右':'左')+'弯</strong>。':'相机固定在地上。球沿<strong>直线</strong>飞出，接球人却被转盘带走了。')+'</p>'
+ chunk=seg(['场外相机','盘上相机'],cam,'setView')+'<div class="row">'+seg(['逆时针 ↺','顺时针 ↻'],spin===1?0:1,'setSpin')+btn('重放','replay()')+'</div>'+range('回放','pct',0,100,round(p*100),'seekDemo(+this.value)')+'<p>'+(cam?'跟着盘转，球看起来向<strong>'+(spin>0?'右':'左')+'弯</strong>。':'球沿<strong>直线</strong>飞，接球人随盘移开。')+'</p>'
  }
  if(page===2){
  tags=tag('自转方向',mint)+tag('相对地面运动',hot)
@@ -107,33 +263,20 @@ function viewUI(){
  if(page===6){
  tags=tag('气压梯度力',ice)+tag('地转偏向力',pink)+tag('风',hot)
  chunk=seg(['① 刚起风','② 转向','③ 平衡'],level,'forceStage')+hemiButtons()+'<p>'+['空气刚开始向北运动，风速还很小，地转偏向力也很小。','空气向'+sideName()+'偏，地转偏向力始终在风吹去方向的'+sideName()+'侧，与风向垂直。','两力相抵，风速和风向保持不变。风沿等压线向'+(hemi>0?'东吹，称为西风。':'西吹，称为东风。')][level]+'</p>'+hint('平直等压线下的示意过程，忽略摩擦。')
- if(level<2){label=level?'看两力平衡':'看风向偏转';next=()=>forceStage(level+1)}
  }
  if(page===7){
  tags=tag('气压梯度力',ice)+tag('地转偏向力',pink)+tag('摩擦力',mint)+tag('风',hot)
  chunk=hemiButtons()+range('摩擦','fric',0,5,drag,'drag=+this.value;updateReadings()')+'<p id="windmsg"></p>'+detail('三支力箭头如何平衡？','摩擦力与风向相反，地转偏向力与风向垂直。稳定时，两者的合力抵消气压梯度力。同一气压梯度下，摩擦越强，风速越低，偏向力越小，风更趋向低压。图中采用简化的线性阻力模型。虚线补成的平行四边形，显示两力怎样合成。')
- }
- if(page===8){
- const qs=[['先过 P 点，沿哪个方向画切线？',['东西向','南北向'],0,'P 是弯曲线的顶点，这里切线水平。'],['水平气压梯度力指向哪里？',['向北 ↑','向南 ↓','向东 →','向西 ←'],0,'上方为低压，所以垂直切线，向北画。'],['近地面，空气吹向哪边？',['西北 ↖','东北 ↗','正东 →','正北 ↑'],1,'北半球向右偏，又斜穿等压线，风吹向东北。'],['最后，这是什么风？',['东北风','西南风','西北风','东南风'],1,'箭头指东北，反过来看，风来自西南。']]
- const [ask,opts,a,why]=qs[curve]
- tags=(curve>0||chosen>=0?tag('切线',snow):'')+(curve>1||curve===1&&chosen>=0?tag('气压梯度力',ice):'')+(curve>2||curve===2&&chosen>=0?tag('风',hot):'')
- chunk='<b>'+['①','②','③','④'][curve]+' '+ask+'</b>'+choices(opts,chosen,a,'pick')+(chosen<0?hint('选一项，把这一步画到图上。'):'<p><strong>'+(chosen===a?'对了。':'看图上的修正。')+'</strong>'+why+'</p>')+(curve===3&&chosen>=0?btn('重画一次','go(8)'):'')
- if(curve<3){label=chosen<0?'显示这一步':curve===2?'读出风名':'下一笔';next=()=>{if(chosen<0)chosen=9;else{curve++;chosen=-1}viewUI()}}
- }
- if(page===9){
- tags=tag('等压线 · hPa',mut)
- chunk='<h2>哪一地的水平气压梯度力更大？</h2>'+choices(['甲地','乙地','一样大','无法比较'],trial,1,'compare')+(trial<0?hint('比较相同气压差所跨的距离。'):'<p>同样相差 8 hPa，乙地跨过的距离只有甲地的一半。<strong>乙地</strong>的气压梯度更大，风通常也更强。</p>')
  }
  if(page===10){
  tags=tag('近地面气流',hot)+tag('观测点',mint)
  let g=station(site,sys,hemi)
  chunk=seg(['低压中心','高压中心'],sys===1?0:1,'flow')+hemiButtons()+seg(['北侧','东侧','南侧','西侧'],site,'locate')+'<p>'+g.title+'。在中心的'+dirs[2*site]+'侧，风大致吹向<strong>'+dirs[g.v]+'</strong>，是<strong>'+dirs[idx(g.v+4)]+'风</strong>。</p>'+hint('理想化环流示意。实际台风的入流角会变化。')
  }
- if(page===11){[chunk,tags,label,next]=quizUI()}
+ if(page===11)chunk=exercise()
+ if(page===12)chunk=summary()
  W.innerHTML=chunk;L.innerHTML=tags;L.hidden=!tags
- $('#back').innerHTML=left+(page?'上一节':'目录');$('#back').onclick=()=>page?go(page-1):$('#menu').click()
- $('#next').innerHTML=label+right;$('#next').onclick=next;$('#next').disabled=!label;$('#next').style.opacity=label?1:.4
- updateReadings();fit();request()
+ navigation();updateReadings();fit();request()
 }
 function resultText(){return !spin?'转盘停着，接球人还在原地。<strong>接到了！</strong>':'<strong>'+(pred===0?'差一点！':pred===1?'猜对了！':'没接到。')+'</strong>球飞向原来的位置，接球人已经跟着转盘移开了。'}
 function aim(n){turn(n*2)}
@@ -141,10 +284,12 @@ function preset(n){lat=[0,23,40,-60][n];viewUI()}
 function changeLat(n){lat=n;W.querySelectorAll('.group button').forEach((a,i)=>{let yes=lat===[0,23,40,-60][i];a.classList.toggle('sel',yes);a.setAttribute('aria-pressed',yes)});updateReadings()}
 function seekDemo(n){run=false;p=n/100;updateReadings()}
 function spacing(n){compact=n;viewUI()}
-function compare(n){trial=n;viewUI()}
+
 let compact=0
 function fit(){
- if(innerWidth>570)return
+ if(innerWidth>=900)return
+ let foot=$('footer').offsetHeight
+ $('main').style.setProperty('--foot',foot+'px')
  let used=14
  for(let x of document.querySelectorAll('header,#steps,#above,#panel,.tags')){
  if(!x.hidden){let a=getComputedStyle(x);used+=x.offsetHeight+parseFloat(a.marginTop)+parseFloat(a.marginBottom)}
@@ -152,14 +297,14 @@ function fit(){
  document.querySelector('main').style.setProperty('--used',Math.ceil(used)+'px')
 }
 addEventListener('resize',fit)
-if(typeof ResizeObserver!=='undefined'){let watch=new ResizeObserver(fit);['#above','#panel','.tags'].forEach(a=>watch.observe($(a)))}
+if(typeof ResizeObserver!=='undefined'){let watch=new ResizeObserver(fit);['#above','#panel','.tags','footer'].forEach(a=>watch.observe($(a)))}
 
 function updateReadings(){
  if(page===1){$('#pct').textContent=round(p*100)+'%';W.querySelector('input').value=round(p*100)}
  if(page===4){$('#lat').textContent=abs(lat)+'°'+(lat>0?'N':lat<0?'S':'');$('#speed').textContent=speed+' m/s'
  $('#amount').innerHTML=(!lat||!speed?'水平偏向加速度为零。':(lat>0?'右偏':'左偏')+' · 水平偏向加速度约 <strong>'+(0.14584*speed*abs(sin(lat*rad))).toFixed(2)+' mm/s²</strong>。')+(lat===23||lat===40?' 城市纬度取近似值。':'')}
  if(page===7){$('#fric').textContent=['无','微弱','较弱','中等','较强','强'][drag];$('#windmsg').innerHTML=drag?'摩擦力与风向相反。风斜穿等压线，吹向低压一侧。图中夹角为 <strong>'+round(Math.atan(drag*.29)/rad)+'°</strong>，角度随摩擦而变。':'忽略摩擦，恢复高空两力平衡。风向和等压线平行。'}
- request()
+ save();request()
 }
 function station(i,sys,h){let v=idx(i*2+(sys===1?4:0)+h);return {v,title:(h*sys===1?'逆时针':'顺时针')+(sys===1?'辐合，气流向内':'辐散，气流向外')}}
 
@@ -234,7 +379,7 @@ function pitch(time){
  let targetX=100*sin(plate),targetY=-100*cos(plate)
  if(!p||p>.88||cam)label('同学',targetX,targetY-32,mint,13)
  if(!p)label('你',0,51,hot)
- if(spin&&!cam){circular(131,3.05,1.98,ice);circular(131,-.13,-1.18,ice)}
+ if(spin&&!cam){c.save();c.scale(spin,1);circular(131,3.05,1.98,ice);circular(131,-.13,-1.18,ice);c.restore()}
  if(page===0&&!played){line([[0,-15],[0,-76]],snow,2,[4,5]);arrow(0,-67,0,-77,snow,2)}
  let path=[]
  for(let i=0;i<=85;i++){let u=i/85,ang=cam?a*u:0;path.push([99*p*u*sin(ang),-99*p*u*cos(ang)])}
@@ -335,12 +480,12 @@ function density(show){
  let path=[]
  for(let x=-173;x<=132;x+=2)path.push([x,j*(39-13*sin(x/56))])
  line(path,'#91bfd7',1.4);text(1008+j*4,157,j*(39-13*sin(132/56)),mut,13)}
- for(let a of [-1,1]){let x=a*88,z=a===1?22:56;dot(x,0,5,hot);label(a===1?'乙':'甲',x-15,-11,hot,14)
+ for(let a of [-1,1]){let x=a*88,z=a===1?26:52;dot(x,0,5,hot);label(a===1?'乙':'甲',x-15,-11,hot,14)
  if(show){line([[x,-z],[x,z]],mint,2.5);for(let i of [-1,1])line([[x-6,z*i],[x+6,z*i]],mint,2)
  label(a===1?'距离短':'距离长',x,z+22,mint)}}
  text('hPa',155,-119,mut,12)
 }
-function cyclone(time,selected,system,h,hide=false){
+function cyclone(time,selected,system,h,hide=false,blind=false){
  const sign=system*h,q=station(selected,system,h)
  for(let r of [38,77,116])dot(0,0,r,'#80bbd966',false,1.3)
  if(!hide)for(let i=0;i<140;i++){
@@ -355,30 +500,74 @@ function cyclone(time,selected,system,h,hide=false){
  if(!hide)arrow(x,y,x+43*sin(d),y-43*cos(d),i===selected?hot:'#d1e3ed9c',i===selected?4:2)
  dot(x,y,i===selected?5:3,i===selected?mint:snow);if(i===selected)dot(x,y,10,mint,false,1.2)}
  compassLabels(136)
- label(h>0?'北半球':'南半球',-151,-115,mint)
+ if(!blind)label(h>0?'北半球':'南半球',-151,-115,mint)
 }
 
-const bank=[
- ['北半球，空气向南运动。地转偏向力指向哪边？',['东','西','南','北'],1,'面向南，你的右手指西。北半球向右偏，图上的右边不一定是你的右边。',u=>walk(1,4,false,!u),3],
- ['南半球，气流朝东北。地转偏向力指向哪里？',['东南','西南','西北','东北'],2,'面向东北，向左转 90° 是西北。橙色是速度，粉色是偏向力。',u=>walk(-1,1,false,!u),3],
- ['水平运动速度不变，从深圳向赤道靠近，偏向作用如何变化？',['逐渐增强','逐渐减弱','保持不变','始终为零'],1,'纬度绝对值减小，水平偏向加速度随之减小，到达赤道时为零。',u=>{lat=u?0:23;speed=10;strength()},4],
- ['只有地转偏向力作用时，哪项正确？',['只改变风速','只改变风向','两者都增大','风立刻停止'],1,'力与瞬时速度垂直，不做功。速度方向会变化，大小不变。',u=>walk(1,2,false,!u),3],
- ['看数值。图中 P 点的水平气压梯度力指向哪里？',['向北','向南','向东','向西'],0,'过 P 作切线，向北垂直穿过切线，气压从 1008 降到 1004 百帕。',u=>curveDraw(u?2:0),8],
- ['北半球高空，平直等压线下的稳定风从哪里吹来？',['北方','南方','西方','东方'],2,'向北的气压梯度力要被向南的偏向力平衡。风向东吹才会向南偏，所以是西风。',u=>isobars(1,2,0,!u),6],
- ['南半球近地面，哪种风最符合图示？',['西北风','东北风','西南风','东南风'],3,'气压梯度力向北，南半球左偏，近地面风斜向西北吹。来向为东南。',u=>isobars(-1,3,2,!u),7],
- ['同图、同高度，其他条件相同。哪一地风力较小？',['甲','乙','一样大','只看气压值'],0,'甲处等压线更稀疏，相同距离内气压变化小，风力通常较小。',u=>density(u),9],
- ['北半球近地面，低压中心南侧的风大致吹向哪里？',['西南','西北','东北','东南'],2,'低压在北，先向北再右偏，空气吹向东北。题目问去向，不用反过来。',u=>cyclone(0,2,1,1,!u),10],
- ['图中近地面风吹向东北。哪根箭头表示摩擦力？',['蓝色，向北','绿色，向西南','粉色，向东南','橙色，向东北'],1,'摩擦力总和运动方向相反。粉色的地转偏向力与运动方向垂直。',u=>isobars(1,3,2),7]
-]
-function restart(errors){order=errors?miss.slice():bank.map((a,i)=>i);miss=[];score=quizN=0;checked=-1}
-function answer(n){if(checked!==-1)return;checked=n;if(n===bank[order[quizN]][2])score++;else miss.push(order[quizN]);viewUI()}
-function quizUI(){
- let done=quizN===order.length
- $('#intro').textContent=done?'这一轮答对了 '+score+' 题。':'第 '+(quizN+1)+' / '+order.length+' 题　·　已答对 '+score+' 题'
- if(done)return ['<h2>'+(miss.length?'还有 '+miss.length+' 题可以再试试':'这一轮全对了！')+'</h2>'+(miss.length?hint('点题目回到对应知识点。')+miss.map(j=>btn(bank[j][0],'go('+bank[j][5]+')')).join(''):hint('回到开头，给别人讲讲为什么球没被接住。')),'',miss.length?'只练错题':'再练一次',()=>{restart(!!miss.length);viewUI()}]
- let [ask,opts,a,why]=bank[order[quizN]],r=checked<0
- return ['<div id="question">'+ask+'</div>'+(r?choices(opts,checked,a,'answer'):'<p role="status"><strong>'+(checked===a?'答对了，'+opts[a]+'。':'你选了'+opts[checked]+'，答案是'+opts[a]+'。')+'</strong>'+why+'</p>'),'',r?'先选答案':quizN===order.length-1?'看成绩':'下一题',()=>{if(checked!==-1){quizN++;checked=-1;viewUI()}}]
+// Each question supplies the diagram before and after the student's choice.
+const bank={}
+function task(id,topic,lesson,ask,options,correct,tip,why,paint){
+ bank[id]={id,topic,lesson,ask,options,correct,tip,why,paint}
 }
+task('catch','看清谁在动',1,'场外相机拍下了这一球。谁偏离了最初的瞄准线？',['球','接球的同学'],1,
+ '盯住圆心向上的白色虚线，看看谁还在这条线上。','球沿直线飞，接球人随盘移开。跟着盘转，才会看见球的轨迹弯了。',
+ ok=>{p=1;cam=ok?1:0;spin=1;pitch(0);label(cam?'换到盘上看':'场外相机',-139,116,ice)})
+task('pole','换到南半球',2,'一股空气在南半球水平运动。站在地面看，它会往自身哪侧偏？',['右侧','左侧'],1,
+ '从南极上空看，地球顺时针转。回想顺时针转盘上的球。','南半球向运动方向的左侧偏，北半球向右偏。这里的左右得跟着空气一起转。',
+ ok=>{hemi=-1;if(ok)polar(2900);else{earth(-90);label('从南极上空看',0,0);circular(118,-1.5,-.3,mint,3);label('顺时针 ↻',0,84,mint)}})
+task('up','朝北走',3,'北半球，空气向北运动。地转偏向力指向哪边？',['东','西'],0,
+ '让自己面向北方，平举右手。','面朝北，右手指东。粉色箭头与运动方向垂直。',ok=>walk(1,0,false,!ok))
+task('down','转身朝南',3,'仍在北半球，气流掉头向南。地转偏向力现在指向哪边？',['东','西','南','北'],1,
+ '试着把手机转半圈，让橙色箭头朝前，再找自己的右手。','面朝南，右手指西。北半球右偏，此时偏向地图的左边。',ok=>walk(1,4,false,!ok))
+task('diag','换半球再转向',3,'南半球，气流朝东北。地转偏向力指向哪里？',['东南','西南','西北','东北'],2,
+ '南半球看左手。沿橙色箭头走，再往左转一个直角。','面朝东北，向左转 90° 就是西北。气流会逐渐转弯。',ok=>walk(-1,1,false,!ok))
+task('lat','靠近赤道',4,'保持相同风速，从深圳向赤道靠近，水平偏向作用怎么变？',['逐渐增强','逐渐减弱','保持不变','始终为零'],1,
+ '保持风速不变，比较右图的「当前」和「赤道」。','纬度的绝对值越小，水平偏向作用越弱。到赤道时降为零。',ok=>{lat=ok?0:23;speed=10;strength()})
+task('force','速度和方向',4,'如果只考虑地转偏向力，运动中的空气会怎样？',['只改变速率','速率和方向都变','只改变方向','立刻停下来'],2,
+ '想一想，力与速度垂直，沿着运动方向还有推力吗？','偏向力始终垂直于速度，不做功。它能转动速度箭头，却不能让箭头变长。',ok=>walk(1,2,false,!ok))
+task('start','起风的第一步',5,'图中空气原来静止。刚开始，哪种力让它动起来？',['地转偏向力','水平气压梯度力','摩擦力','三力同时推动'],1,
+ '速度为零时，地转偏向力也为零。再看看上下两条等压线的数值。','气压有高低，水平气压梯度力就能推动空气。空气动起来，才有偏向作用。',ok=>isobars(1,-1,0,!ok))
+task('tight','比较疏密',9,'同一张图上，甲、乙哪里水平气压梯度力更大？',['甲地','乙地','一样大','无法比较'],1,
+ '同一张图、同样的气压差，比较两地跨过的距离。','同样相差 8 hPa，乙地跨过的距离只有甲地的一半。乙地气压变化更快，水平气压梯度力更大。',ok=>density(ok))
+task('balance','判断运动状态',6,'高空风稳定时，两支力的箭头正好相抵。此刻的空气怎样运动？',['停在原地','加速吹向低压','沿等压线匀速吹','转向高压'],2,
+ '想想匀速滑行的冰球。合力为零，速度还会变化吗？','合力为零，已有的速度保持不变。风沿平直等压线吹，偏向力正好抵消气压梯度力。',
+ ok=>{isobars(1,2,0,!ok);if(!ok){arrow(0,0,0,-91,ice,4);arrow(0,0,0,91,pink,4);dot(0,0,4,snow)}})
+task('drag','认出摩擦力',7,'橙色箭头是风。哪根箭头表示地面摩擦力？',['蓝色，向北','粉色，向东南','橙色，向东北','绿色，向西南'],3,
+ '沿风吹去的方向看，摩擦力总在阻碍它前进。','摩擦力与风向相反，指向西南。粉色的地转偏向力与风向垂直。',ok=>{isobars(1,3,2);if(ok)label('摩擦力',-80,45,mint)})
+const sketch=[
+ ['画切线','北半球近地面。过 P 点的等压线切线沿哪个方向？',['东西向','南北向'],0,'把视线缩到 P 点左右很短的一小段。','P 正好在弧顶，这里的切线水平，沿东西方向。'],
+ ['画气压梯度力','有了切线，P 点的水平气压梯度力指向哪里？',['向东 →','向南 ↓','向北 ↑','向西 ←'],2,'垂直于刚画的白色虚线，从数值大的一侧指向小的一侧。','北侧气压低。过 P 点向北画出蓝色箭头，它与切线垂直。'],
+ ['画风的去向','北半球近地面，风从 P 点吹向哪里？',['西北 ↖','东北 ↗','正东 →','正北 ↑'],1,'先沿蓝色箭头看。北半球向右偏，还要保留吹向低压的分量。','从向北开始右偏，风斜穿等压线吹向东北。若沿线向东吹，就没有吹向低压的分量了。'],
+ ['读出风名','橙色箭头吹向东北。天气预报里，这叫什么风？',['东北风','西北风','东南风','西南风'],3,'给风取名要看它从哪里来。沿橙色箭头往回找。','它来自西南，所以叫西南风。问「吹向」看箭头，问「什么风」看箭尾。']
+]
+sketch.forEach(([topic,ask,opts,a,tip,why],j)=>task('pen'+j,topic,8,ask,opts,a,tip,why,ok=>curveDraw(j+Number(ok))))
+task('low','低压中心南侧',10,'北半球近地面，低压中心南侧的观测点，风大致吹向哪里？',['西南','西北','东北','东南'],2,
+ '低压中心在观测点的北边。先向中心，再按北半球规律偏转。','先向北，再向右偏，空气吹向东北。题目问的是去向。',ok=>cyclone(0,2,1,1,!ok))
+task('scale','换图比风力',9,'甲、乙两图的相邻等压线相差 4 hPa。其他条件相同，哪地风更强？',['甲地','乙地','一样强','无法比较'],0,
+ '别只比纸上的间距。先看图下方的比例尺，算出相邻线之间的实际距离。','甲图两线实际相距 50 km，乙图相距 100 km。同样的气压差，甲的距离更短，风通常更强。',scaleMap)
+task('high','高空判风名',6,'北半球高空，等压线平直，风已稳定。这是什么风？',['北风','南风','西风','东风'],2,
+ '气压梯度力向北。偏向力必须向南。朝哪边走，右手才能指向南？','风向东吹，右侧的偏向力才向南，两力平衡。风从西方来，叫西风。',ok=>isobars(1,2,0,!ok))
+task('surface','换半球与高度',7,'仍是北低南高。现在换到南半球近地面，这是什么风？',['西北风','东北风','西南风','东南风'],3,
+ '朝低压一侧看，南半球左偏，近地面要斜穿等压线。最后再把去向换成来向。','空气先向北，再左偏，斜向西北吹。来向在东南，所以是东南风。',ok=>isobars(-1,3,2,!ok))
+task('inverse','反推半球',10,'近地面风从高压中心向外，东侧观测点的风吹向东北。这里在哪个半球？',['北半球','南半球'],1,
+ '从中心朝东走。要转到东北，得向哪只手的方向偏？','高压向外，东侧的气压梯度力向东。风从东偏向东北，属于左偏，所以在南半球。',ok=>{cyclone(0,1,-1,-1,!ok,true);if(!ok)arrow(77,0,107,-30,hot,4);else label('南半球',-151,-115,mint)})
+task('city','深圳台风读图',10,'假设台风中心在深圳正南方海面。按图中近地面模型，深圳主要吹什么风？',['西南风','东北风','西北风','东南风'],1,
+ '先确定深圳在低压中心的哪一侧，再按北半球判断风吹向哪边。最后看风从哪里来。','深圳在低压北侧。面朝南，右手指西，风斜向西南吹，来自东北。深圳吹东北风。',ok=>{cyclone(0,0,1,1,!ok);label('深圳',30,-96,mint);label('台风中心',0,44,ice)})
+function scaleMap(ok){
+ for(const h of [-1,1]){
+  const x=h*96
+  text(h<0?'甲':'乙',x,-124,snow,18)
+  for(let i=-1;i<=1;i++){
+   let y=i*51-14
+   line([[x-80,y],[x+31,y]],'#9dbbce',1.6);text(1008+4*i,x+57,y,mut,13)
+  }
+  for(const a of [x-47,x+4])line([[a,82],[a,91]],mint,2)
+  line([[x-47,87],[x+4,87]],mint,2)
+  text(h<0?'50 km':'100 km',x+40,87,mint,14)
+  if(ok){line([[x-23,-14],[x-23,37]],hot,3);label(h<0?'50 km':'100 km',x-22,12,hot)}
+ }
+ text('气压单位  hPa',0,131,mut,12)
+}
+
 function request(){if(!frame)frame=requestAnimationFrame(draw)}
 function draw(now){
  frame=0;tick=now
@@ -396,12 +585,12 @@ function draw(now){
  else if(page===5)isobars(1,-1)
  else if(page===6)isobars(hemi,level)
  else if(page===7)isobars(hemi,3,drag)
- else if(page===8)curveDraw(curve+(chosen>=0))
- else if(page===9)density(trial>=0)
  else if(page===10)cyclone(now,site,sys,hemi)
- else if(quizN===order.length){
- dot(0,0,94,'#21394e',false,8);arc(0,0,94,-pi/2,-pi/2+2*pi*score/order.length,mint,8);text(score+' / '+order.length,0,-10,snow,37);text('本轮正确',0,29,mut,16)
- }else bank[order[quizN]][4](checked>=0)
+ else if(question)question.paint(answered(item))
+ else{
+ const total=route.filter(k=>bank[k]&&answered(k)).length,score=total-mistakes().length
+ dot(0,0,94,'#21394e',false,8);arc(0,0,94,-pi/2,-pi/2+2*pi*score/Math.max(1,total),mint,8);text(score+' / '+total,0,-10,snow,37);text('本轮正确',0,29,mut,16)
+ }
  if([2,6,7,10].includes(page)||!page&&!played)request()
 }
 function canvasPress(ev){
@@ -413,4 +602,4 @@ function canvasPress(ev){
 }
 V.onpointerdown=ev=>{if(page===3)V.setPointerCapture(ev.pointerId);canvasPress(ev)}
 V.onpointermove=ev=>{if(page===3&&!face&&V.hasPointerCapture(ev.pointerId))canvasPress(ev)}
-go(0)
+resume()
