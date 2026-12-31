@@ -236,4 +236,4 @@ for path in ("/","/app.js","/app.css"):
     app.router.add_get(path,asset)
 app.router.add_post("/api/{action}",api)
 if __name__=="__main__":
-    web.run_app(app,host="127.0.0.1",port=8181,access_log=None)
+    web.run_app(app,host="0.0.0.0",port=8181,access_log=None)
