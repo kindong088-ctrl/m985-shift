@@ -1,0 +1,11 @@
+{
+  "name": "峡谷复盘",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "pwuser",
+  "forwardPorts": [8181],
+  "portsAttributes": {
+    "8181": { "label": "打开我的复盘", "onAutoForward": "openBrowser", "protocol": "http" }
+  },
+  "postStartCommand": "bash start.sh",
+  "customizations": { "vscode": { "settings": { "remote.autoForwardPorts": true, "workbench.startupEditor": "readme" } } }
+}

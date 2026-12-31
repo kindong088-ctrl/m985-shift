@@ -1,0 +1,7 @@
+__pycache__/
+.env*
+*.log
+*.zip
+*.db
+camp_auth*
+review-*.json

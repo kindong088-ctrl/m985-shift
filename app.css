@@ -1,0 +1,33 @@
+:root{color-scheme:dark;--mint:#87eed2;--soft:#a6b8c7;--line:#2b3e4b;font-family:system-ui,sans-serif;background:#09131e;color:#f1f6fa}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 95% 0%,#16474d80,transparent 60%);min-height:100vh}
+main{max-width:620px;padding:0 20px 32px;margin:auto}
+header,.bar,.foot,label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{height:74px;border-bottom:1px solid var(--line);font-size:18px}
+button,select{background:#172c3a;color:#eaf8fb;border:1px solid #324857;border-radius:11px;padding:11px 12px;font:inherit;font-size:14px;cursor:pointer;min-height:42px}
+button:disabled{opacity:.56;cursor:wait}
+.primary{background:var(--mint);color:#09212c;font-weight:700;border:0;width:100%;font-size:16px;min-height:50px}
+.eyebrow{margin-top:48px;letter-spacing:2px;font-size:13px;color:var(--mint)}
+h1{font-size:clamp(32px,8vw,48px);line-height:1.22;margin:16px 0;letter-spacing:-1px}
+h2{font-size:21px;white-space:nowrap}
+p{line-height:1.7;color:#c6d3db;margin:14px 0 20px}
+.muted,footer,small{color:var(--soft);font-size:13px}
+footer{margin-top:24px;text-align:center}
+a,.win{color:var(--mint)}
+.lose{color:#ffad85}
+#status{font-size:14px;color:#ffe4a1;line-height:1.6;margin:17px 0;white-space:pre-wrap}
+#code{text-align:center}
+#qr{width:222px;max-width:85%;background:white;padding:12px;border-radius:12px;image-rendering:pixelated}
+label{border-top:1px solid var(--line);padding:13px 0;font-size:15px;cursor:pointer}
+label span{flex:1;min-width:0}
+label small{display:block;margin-top:5px;font-variant-numeric:tabular-nums}
+input{accent-color:var(--mint)}
+input[type=checkbox]{width:20px;height:20px}
+.foot{position:sticky;bottom:0;padding:12px 0;background:#09131efa}
+.foot button{white-space:nowrap}
+canvas,#slider{width:100%;border-radius:16px}
+#slider{height:34px}
+select{min-width:0;max-width:63%}
+#events{max-height:260px;overflow:auto}
+#events button{width:100%;text-align:left;margin-bottom:6px}
+[hidden]{display:none!important}
